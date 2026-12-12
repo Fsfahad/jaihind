@@ -1,0 +1,57 @@
+// Reduces the size of large uploads so they fit comfortably in localStorage.
+// A slot's own limit comes from the upload size map below, so the truck stays
+// the size it used to be (a small mark) no matter how big its file is.
+const imageUploadSize = {
+  truck: { maxWidth: 400, maxHeight: 400 },
+  logo: { maxWidth: 800, maxHeight: 800 },
+  signature: { maxWidth: 800, maxHeight: 800 },
+  qr: { maxWidth: 800, maxHeight: 800 },
+};
+
+function uploadSizeFor(path) {
+  const slot = String(path || "").split(".").pop() || "";
+  return imageUploadSize[slot] || { maxWidth: 1200, maxHeight: 1200 };
+}
+
+function shrinkImage(dataUrl, maxWidth, maxHeight) {
+  maxWidth = maxWidth || 1200;
+  maxHeight = maxHeight || 1200;
+  return new Promise(function (resolve) {
+    const image = new Image();
+    image.onload = function () {
+      if (image.width <= maxWidth && image.height <= maxHeight) {
+        resolve(dataUrl);
+        return;
+      }
+      const scale = Math.min(maxWidth / image.width, maxHeight / image.height);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const isPng = /^data:image\/png/.test(dataUrl);
+      try {
+        resolve(canvas.toDataURL(isPng ? "image/png" : "image/jpeg", 0.85));
+      } catch (e) {
+        resolve(dataUrl);
+      }
+    };
+    image.onerror = function () {
+      resolve(dataUrl);
+    };
+    image.src = dataUrl;
+  });
+}
+
+function readAndUpload(option, file) {
+  const size = uploadSizeFor(option.path);
+  const reader = new FileReader();
+  reader.onload = function () {
+    shrinkImage(reader.result, size.maxWidth, size.maxHeight).then(function (dataUrl) {
+      setImageValue(option, dataUrl);
+      refresh();
+    });
+  };
+  reader.readAsDataURL(file);
+}
+

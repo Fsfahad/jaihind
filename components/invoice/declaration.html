@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="./bill.css">
+
+    <style>
+        /* The declaration always prints on one A4 sheet: the page is sized in
+           millimetres and the fonts and pictures are scaled so the whole form
+           fits inside that sheet. */
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        body {
+            width: 210mm;
+            box-sizing: border-box;
+            padding: 6mm 0;
+            margin: 0 auto;
+            background: #fff;
+            font-size: 15px;
+            line-height: 1.38;
+        }
+
+        /* On paper the declaration fills the whole A4 sheet: bill.css shrinks
+           the bill pages to 60% for printing (body { zoom: 0.6 }), which would
+           leave most of this sheet blank, so that shrink is cancelled here.
+           The sheet is one A4 tall and the text spreads over it, with the PAN
+           card and the signature sitting at the bottom margin. */
+        @media print {
+            body {
+                zoom: 1 !important;
+                display: flex;
+                flex-direction: column;
+                height: 297mm;
+                padding: 5mm 0;
+            }
+
+            /* The banner is exactly as wide as the A4 sheet, and its height
+               follows the picture's own proportions (no fixed height, no
+               cropping), so every letterhead fills the width of the page. */
+            #header {
+                flex: 0 0 auto;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            #declarationHeader {
+                display: block;
+                width: 100% !important;
+                max-width: 100% !important;
+                height: auto !important;
+                max-height: none !important;
+                object-fit: contain;
+            }
+
+            #context {
+                display: flex;
+                flex-direction: column;
+                /* The lines keep their own height and the spare space of the
+                   sheet is shared between them, so the text spreads down to
+                   the signature row instead of leaving a blank bottom. */
+                justify-content: space-between;
+                flex: 1 1 auto;
+                padding: 0 7mm 0;
+            }
+
+            #context > * {
+                flex: 0 0 auto;
+            }
+
+            /* The PAN card copy and the signature close the sheet. */
+            #context > .row.mt-5 {
+                margin-top: 0 !important;
+                margin-bottom: 0 !important;
+            }
+        }
+
+        /* On screen the page is shown as an A4 sheet on a grey desk. */
+        @media screen {
+            html {
+                background: #e9ecef;
+            }
+
+            body {
+                margin: 12px auto;
+                box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
+            }
+        }
+
+        /* The banner covers the whole width of the A4 sheet: the sheet itself
+           has no side padding, so the picture runs from edge to edge and its
+           height follows the picture's own proportions. */
+        #header {
+            width: 100%;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        /* The text keeps its side margins on the sheet. */
+        #context {
+            margin: 0 !important;
+            padding: 0 7mm;
+        }
+
+        body h1 {
+            font-size: 21px;
+            margin: 6px 0;
+        }
+
+        body h3 {
+            font-size: 17.5px;
+            margin: 6px 0;
+        }
+
+        body h5 {
+            font-size: 12.5px;
+            margin: 4px 0;
+        }
+
+        body p {
+            margin-bottom: 5px;
+        }
+
+        #declarationHeader {
+            display: block;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: auto !important;
+            max-height: none !important;
+            margin: 0;
+        }
+
+        /* The PAN card copy and the signature are capped in millimetres so
+           they stay on the same A4 sheet as the full-width banner. */
+        #panCardImage {
+            width: auto !important;
+            max-height: 44mm !important;
+        }
+
+        #declarationSignature {
+            width: auto !important;
+            height: 17mm !important;
+        }
+
+        /* The PAN card and signature row sits close to the text above it, so
+           the enlarged PAN copy still prints on the one A4 sheet. */
+        .row.mt-5 {
+            margin-top: 0 !important;
+        }
+
+        .row.text-center[style*="height:120px"] {
+            height: 37mm !important;
+        }
+
+        /* The subject can be typed straight into the form, like the Ref No.
+           and Date fields above. On paper it prints as plain text. */
+        @media screen {
+            #declarationSubject {
+                min-width: 60mm;
+                cursor: text;
+            }
+
+            #declarationSubject:hover,
+            #declarationSubject:focus {
+                outline: 1px dashed #999;
+                outline-offset: 2px;
+            }
+        }
+    </style>
+
+    <title>Declaration</title>
+</head>
+<body class="bg-white text-dark" style="font-family: 'Times New Roman', Times, serif;">
+    <div id="header" class="m-1">
+        <img id="declarationHeader" data-predefined-image="declaration.header" src="" />
+    </div>
+    <div id="context" class="m-1">
+        <div class="row">
+            <div class="col-1"> </div>
+            <div class="col-4" style="font-weight:bold ;">
+                <label>Ref No.
+                    <input style="border:none; font-weight: bold;" type="text" />
+                </label>
+            </div>
+            <div class="col-2"></div>
+            <div class="col-4" style="font-weight:bold; padding-left:100px;">
+                <label>Date: 
+                    <input style="border:none; font-weight:bold;" type="date" />
+                </label>
+            </div>
+        </div>
+        <div class="row mt-4" style="padding-left:230px ;">
+            <h1 style="font-weight:bolder;"><u>TO WHOM IT MAY CONCERN</u></h1>
+        </div>
+        <div class="row" style="padding-left:80px ;">
+            <h3 class="mt-3">TO, </h3>
+        </div>
+        <div class="row">
+             <input style="margin-left: 150px; width: 80%; border: none; font-weight: bold; font-size: x-large;"  type="text" />
+        </div>
+        <div class="row">
+            <p style="margin-left: 100px;">Sub:- <span class="declarationSubject" id="declarationSubject" contenteditable="true" title="Click to edit the subject"></span> <b><span class="actTitle"></span></b></p>
+        </div>
+        <div class="row mt-1 mx-1">
+            <p style="margin-left: 70px;"><b>This is to certify that,</b></p>
+        </div>
+       
+        <p style="margin-left: 50px; margin-right: 50px;">1). <b>Mr.<span class="name"></span></b> is the sole proproetier of <b><span class="company"></span>.</b></p>
+      
+        <p style="margin-left: 50px; margin-right: 50px;">2). The <b>PERMANENT ACCOUNT NUMBER</b> of <b>Mr.<span class="name"></span></b> is <b><span class="pan"></span></b> (A self photocopy of the same is attached here to with this declaration).</p>
+
+        <p style="margin-left: 50px; margin-right: 50px;">3). <b><span class="company"></span>.</b> is engaged in the business of plying, hiring, leasing of goods carriage for it's business.</p>
+
+        <p style="margin-left: 50px; margin-right: 50px;">4). <b><span class="company"></span>.</b> does not own (whether register or beneficial owner) more than ten goods carriage as on this date.</p>
+
+        <p style="margin-left: 50px; margin-right: 50px;">5). If the number of goods carriage owned (whether register or beneficial owner) by <b><span class="company"></span></b>.</p>
+
+        <p style="margin-left: 50px; margin-right: 50px;">6). Exceeds ten at any time during the financial year of <b><span class="financial_year">2022-2023</span></b>, then <b><span class="company"></span></b> undertake to intimate you forth with in writing of this fact.</p>
+
+        <p style="margin-left: 50px; margin-right: 50px;">7). In the event of any deafult <b><span class="company"></span></b> undetakes to indemnify you for any costs, taxes expenses and any other liability that may arise upon you.</p>
+
+        <div class="row" style="margin-left: 40px; margin-right: 50px; margin-top: 10px;">
+            <p >I, <b><span class="name"></span></b> - sole proprietor acting for and on behalf of <b><span class="company"></span></b>, do hereby make the above declaration as required under sub-section (<span class="actSubSection">6</span>) of section <b><span class="actSection">194C</span> of <span class="actName">INCOME TAX ACT 1961</span></b> for receiving payment from your company without deduction of tax source (TDS).</p>
+        </div>
+             
+        <div class="row" style="margin-left: 40px; margin-right: 50px; margin-top: 7px;">
+            <p >The above points of the declaration as stated are true & correct to my knowledge and belief and no part of it is false and nothing material has been concealed in it.</p>
+        </div>
+
+        <div class="row mt-5" style="margin-left: 20px;">
+            <div class="col-6">
+                <img width="100%" style="background-color:white;" id="panCardImage" data-predefined-image="declaration.panCard" src="" />
+            </div>
+            <div class="col-6 mt-2">
+                <div class="row text-center" style="background-color:white; height:120px; align-items:flex-end; justify-content:center;">
+                    <img height="100px" width="90%" style="background-color:white; object-fit:contain;" id="declarationSignature" data-predefined-image="declaration.signature" src="" />
+                </div>
+                <div class="row text-start">
+                    <h5 class="text-center"><b>(Sig.Proprietor / Authorized)</b></h5>
+                    <h3 class="mx-3"><b><span class="address"></span></b></h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <script src="../../data/data.js"></script>
+    <script src="../../data/predefined.js"></script>
+    <script src="./declaration.js"></script>
+    <script src="./predefinedImages.js"></script>
+</body>
+</html>

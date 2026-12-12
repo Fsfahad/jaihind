@@ -1,0 +1,512 @@
+<html>
+
+<head>
+    <title>Offline Bill</title>
+    <link rel="stylesheet" href="./bill.css">
+    <style>
+        
+        .tableBank {
+            border: 1px black;
+            border-collapse: collapse;
+            font-size: smaller;
+            font-weight: bold;
+            
+        }
+        
+        .comname{
+
+            background-image: linear-gradient(to bottom,purple, purple,purple);
+        -webkit-background-clip: text;
+        -moz-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        }
+
+        label{
+
+            font-weight: bold;
+        }
+
+        
+        .marks{
+            font-size:small;
+        }
+        .transfer {
+            float: right;
+            
+
+        }
+
+        .mn {
+            width: 400px;
+        }
+
+
+        .table0,
+        .table1,
+        .table2,
+        .table3,
+        .table4 {
+            float: left;
+            font-family: Arial, Helvetica, sans-serif;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: medium;
+           
+
+        }
+
+        .note1 {
+            width: 700px;
+            
+        }
+
+
+        
+
+        #mailid {
+            width: 250px;
+        }
+
+        #state {
+            width: 500px;
+        }
+
+        .line1 {
+            display: inline;
+            padding-left: 60px;
+        }
+
+        /* Same column widths as the Cotton LR bill (oldBill.html): the
+           description box keeps most of the row and Weight and Rate share the
+           rest equally, so both bills lay their bottom table out the same. */
+        .table0 {
+            width: 27%;
+        }
+
+        .table1 {
+            width: 12.5%;
+        }
+
+        .table2 {
+            width: 12.5%;
+        }
+
+        .description-input {
+            width: 100%;
+            height: 1.4cm;
+            padding: 0 4px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .table3 {
+            width: 20%;
+        }
+
+        .table4 {
+            width: 28%;
+        }
+
+
+        th,
+        td {
+            border: 2px solid black;
+        }
+
+        .almiddle {
+            padding-top: 36px;
+            padding-bottom: 36px;
+            font-size: medium;
+
+        }
+
+        .alAxact {
+            padding-top: 11px;
+            padding-bottom: 11px;
+        }
+
+        .alAxact1 {
+            padding-top: 11px;
+            padding-bottom: 12px;
+        }
+
+        label {
+            text-align: left;
+            padding-right: 10px;
+        }
+
+        .inputt {
+            float: right;
+            inline-size: 3cm;
+        }
+
+        .sizy {
+            width: 180px;
+        }
+
+        .nonee {
+            float: none;
+            inline-size: 3cm;
+            block-size: 1.4cm;
+        }
+
+        .BillNo {
+            display: inline;
+            padding-left: 10px;
+            
+        }
+            #BillNo{
+                font-size: large;
+
+            }
+        .datein {
+            float: right;
+            padding-right: 20%;
+           
+        }
+        #datein{
+            font-size: large;
+        }
+ 
+        #lrno {
+            width: 300px;
+            font-size: large;
+        }
+
+        .lrno {
+            display: inline-flex;
+            padding-left: 10px;
+        }
+
+        .lrOName {
+            padding-left: 250px;
+            padding-top: 0.1rem;
+        }
+
+        #lrOName {
+            width: 350px;
+            font-size: large;
+        }
+
+        #dName {
+            width: 300px;
+            font-size: large;
+        }
+
+        .dName {
+            display: inline-flex;
+            padding-left: 10px;
+        }
+
+        .DlN {
+            padding-left: 312.5px;
+        }
+
+        #DlN {
+            width: 300px;
+            font-size: large;
+        }
+
+        #state0 {
+            width: 300px;
+            font-size: large;
+        }
+
+        .state0 {
+            display: inline-flex;
+            padding-left: 10px;
+        }
+
+        .state1 {
+            padding-left: 393.5px;
+        }
+
+        #state1 {
+            width: 300px;
+            font-size: large;
+        }
+
+        #consir {
+            width: 350px;
+            font-size: large;
+        }
+
+        .consir {
+            display: inline-flex;
+            padding-left: 10px;
+        }
+
+        .consie {
+            padding-left: 212px;
+        }
+
+        #consie {
+            width: 350px;
+            font-size: large;
+        }
+
+
+
+        .consiradd {
+            display: inline-flex;
+            padding-left: 87px;
+        }
+
+        #consiradd {
+            width: 400px;
+            font-size: large;
+        }
+
+        .consieadd {
+            padding-left: 192px;
+        }
+
+        #consieadd {
+            width: 400px;
+            font-size: large;
+        }
+
+        hr {
+            border: 1px solid black;
+        }
+
+        /* The five input boxes (Description of Goods, Weight, Rate, Rs. and
+           Ramarks) are laid out exactly like the Cotton LR bill: one flex row
+           where every box stretches to the height of the tallest one, so all
+           five boxes end on the same line. */
+        .bottom-container {
+            display: flex;
+            align-items: stretch;
+            padding-bottom: 5px;
+        }
+
+        .bottom-container .table0,
+        .bottom-container .table1,
+        .bottom-container .table2,
+        .bottom-container .table3,
+        .bottom-container .table4 {
+            float: none;
+            height: auto;
+        }
+
+        .top-one {
+            display: inline;
+            float: left;
+            padding-right: 55px;
+            
+
+        }
+           th,td{
+               border: 1px solid black;
+           }
+           input{
+               border: 1px solid lightgrey;
+           }
+
+           .line1{
+               padding-left: 5px;
+               font-size:x-small;
+           }
+       .bottomlast-container {
+           padding-top: 20px;
+        }
+
+        .mn{
+            width: 300px;
+            border: none;
+        }
+        
+        .tableBranch{
+            border-collapse: collapse;
+            font-weight: bold;
+           font-size: larger;
+          
+        }
+
+        input{
+            border:none;
+            font-weight: bold;
+        }
+
+        .signature{
+            
+            display: block;
+        }
+        .mainN{
+            padding-left: 50%;
+            font-size: x-large;
+            font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+        }
+       
+
+    </style>
+</head>
+
+<body data-live-preview="offline">
+    <form>
+        <div id="billHeader"></div>
+
+        <hr>
+
+
+
+    <div class="middle-container" style="font-size: larger;">
+
+            <div class="bill-fields">
+                <div class="bill-field">
+                    <label>No.</label>
+                    <input type="text" value="0001" id="BillNo">
+                </div>
+                <div class="bill-field">
+                    <label>Date</label>
+                    <input type="date" id="datein">
+                </div>
+                <div class="bill-field">
+                    <label>Lorry No.</label>
+                    <input type="text" id="lrNo">
+                </div>
+                <div class="bill-field">
+                    <label>Lorry Owner Name</label>
+                    <input type="text" id="lrOName">
+                </div>
+                <div class="bill-field">
+                    <label>Driver Name</label>
+                    <input type="text" id="dName">
+                </div>
+                <div class="bill-field">
+                    <label>DL No.</label>
+                    <input type="text" id="DlN">
+                </div>
+                <div class="bill-field">
+                    <label>From</label>
+                    <input type="text" id="state0">
+                </div>
+                <div class="bill-field">
+                    <label>To</label>
+                    <input type="text" id="state1">
+                </div>
+                <div class="bill-field">
+                    <label>Consignor</label>
+                    <input type="text" id="consir">
+                </div>
+                <div class="bill-field">
+                    <label>Consignee</label>
+                    <input type="text" id="consie">
+                </div>
+            </div>
+
+            <div class="bill-addresses">
+                <input type="text" id="consiradd">
+                <input type="text" id="consieadd">
+            </div>
+
+            <hr>
+
+        </div>
+  
+        <div class="bottom-container">
+            <table class="table0 bill-inputs">
+                <tr>
+                    <th>Description of Goods</th>
+                </tr>
+
+                <tr>
+                    <td class="almiddle" style="padding-left: 4px; padding-right: 4px;">
+                        <input id="description" class="description-input" type="text"  />
+                    </td>
+                </tr>
+            </table>
+
+            <table class="table1 bill-inputs">
+                <tr>
+                    <th>Weight</th>
+                </tr>
+                <tr>
+                    <td class="almiddle">
+                        <input type="text" id="weights" class="nonee" class="inputt">
+                    </td>
+                </tr>
+            </table>
+
+            <table class="table2 bill-inputs">
+                <tr>
+                    <th>Rate</th>
+                </tr>
+                <tr>
+                    <td class="almiddle">
+                        <input type="text" id="rate" class="nonee" class="inputt">
+                    </td>
+
+                </tr>
+            </table>
+
+            <table class="table3 bill-inputs">
+                <tr>
+                    <th>Rs.</th>
+                </tr>
+                <tr>
+                    <td class="alAxact">
+                        <label>-----</label>
+                        <input type="text" value="" id="iRs" class="inputt">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="alAxact">
+                        <label>Advance</label>
+                        <input type="text" value="0.0" id="aRs" class="inputt">
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="alAxact">
+                        <label style="font-size: large;">Total</label>
+                        <input  style="font-size: large;" type="text" value="0.0" id="tRs" class="inputt">
+                    </td>
+                </tr>
+            </table>
+
+            <table class="table4 bill-inputs">
+                <tr>
+                    <th>Ramarks</th>
+                </tr>
+                <tr>
+                    <td class="alAxact1">
+                        <label>----</label>
+                        <input type="text" name="" id="tbb" class="inputt">
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="alAxact1">
+                        <label>----</label>
+                        <input type="text" name="" id="tp" class="inputt">
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="alAxact1">
+                        <label>Transport A/c Only</label>
+                        <input type="checkbox" name=""  id="tao" class="inputt" checked>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <hr>
+
+
+        <div id="billFooter"></div>
+        <script src="./billFooter.js"></script>
+        
+    </form>
+    <script src="../../data/data.js"></script>
+    <script src="../../data/predefined.js"></script>
+    <script src="./billHeader.js"></script>
+    <script src="./predefinedImages.js"></script>
+    <script src="./offlineBillPredefined.js"></script>
+    <script src="./liveBillBridge.js"></script>
+    <script src="./billDisplay.js"></script>
+</body>
+
+</html>

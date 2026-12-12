@@ -1,0 +1,178 @@
+/*------------------------------------------------------------------------------
+  Generate bill page
+  Uses the shared layout and controls from predefined.css; this file only holds
+  the page-specific bits.
+------------------------------------------------------------------------------*/
+.mi-shell-form {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.bill-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #3f4a63;
+  margin-bottom: 5px;
+}
+
+.mi-card .form-control,
+.mi-card .form-select {
+  border-radius: 10px;
+  border-color: #dde2ef;
+}
+
+.mi-card .form-control:focus,
+.mi-card .form-select:focus {
+  border-color: #a5b4fc;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+.bill-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bill-actions .mi-btn {
+  padding: 11px 20px;
+  font-size: 0.9rem;
+}
+
+/* Second action of the card, next to the main button. */
+.bill-actions .mi-btn-secondary {
+  background: #fff;
+  color: #4f46e5;
+  border: 1px solid #c7c9f5;
+  box-shadow: none;
+}
+
+.bill-actions .mi-btn-secondary:hover {
+  background: #f4f4ff;
+}
+
+.form-outline {
+  position: relative;
+}
+
+@media (max-width: 768px) {
+  .mi-shell-form {
+    padding: 14px;
+  }
+}
+
+/*------------------------------------------------------------------------------
+  Branch offices on the Offline Bill entry page
+------------------------------------------------------------------------------*/
+.mi-branch-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.mi-branch-row {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #e4e7f3;
+  border-radius: 12px;
+  background: #fbfcff;
+}
+
+.mi-branch-row .bill-label {
+  margin-bottom: 4px;
+}
+
+.mi-branch-row .mi-btn {
+  min-height: 38px;
+  width: 100%;
+}
+
+.mi-branch-rows .mi-list-empty {
+  margin: 0 0 4px;
+  font-size: 0.82rem;
+  color: #7c86a2;
+}
+
+/*------------------------------------------------------------------------------
+  Laptop and smaller screens
+  The flexible rows wrap their controls instead of letting them overlap.
+------------------------------------------------------------------------------*/
+@media (max-width: 1200px) {
+  .mi-shell-form {
+    padding: 16px;
+  }
+
+  .bill-actions .mi-btn {
+    flex: 1 1 180px;
+  }
+}
+
+@media (max-width: 992px) {
+  .mi-topbar-inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mi-topbar-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .mi-shell-form {
+    padding: 12px;
+  }
+
+  .mi-topbar {
+    padding: 14px 16px;
+  }
+
+  .mi-brand h1 {
+    font-size: 1.1rem;
+  }
+
+  .mi-brand p {
+    font-size: 0.78rem;
+  }
+
+  .mi-user-chip {
+    font-size: 0.75rem;
+  }
+
+  .mi-card {
+    padding: 16px;
+  }
+
+  .mi-card-title {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .mi-preview {
+    padding: 12px;
+  }
+
+  .mi-preview-head {
+    flex-direction: column;
+  }
+
+  .mi-preview-tabs {
+    width: 100%;
+  }
+
+  .mi-preview-tab {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}
+
+@media (max-width: 576px) {
+  .mi-preview-tabs {
+    flex-wrap: wrap;
+  }
+
+  .bill-actions .mi-btn {
+    width: 100%;
+  }
+}

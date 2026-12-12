@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="./predefined.css" />
+    <link rel="stylesheet" href="./generateBill.css" />
+    <title>Generate Bill</title>
+</head>
+
+<body class="mi-body" onload="loadRemarks()">
+    <header class="mi-topbar">
+        <div class="mi-topbar-inner">
+            <div class="mi-brand">
+                <div class="mi-brand-mark">JHT</div>
+                <div>
+                    <h1>Generate Bill</h1>
+                    <p>Old format</p>
+                </div>
+            </div>
+            <div class="mi-topbar-actions">
+                <span class="mi-user-chip">Signed in as <b id="user"></b></span>
+                <a href="./predefined.html" class="mi-btn mi-btn-ghost">Predefined Info</a>
+                <a href="./homepage.html" class="mi-btn mi-btn-ghost">Back to Home</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="mi-shell mi-shell-form">
+        <section class="mi-main">
+            <div class="mi-section-head">
+                <div class="mi-section-icon">🧾</div>
+                <div>
+                    <h2>Bill information</h2>
+                    <p>Fill in the details once, then generate the format you need. The bill below updates while you type.</p>
+                </div>
+            </div>
+
+            <form id="generateBillForm">
+                <div class="mi-card">
+                    <div class="mi-card-title">
+                        <h3>Bill basics</h3>
+                        <span>Number and date</span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="bill-label" for="billNumber">Bill Number</label>
+                            <input id="billNumber" type="text" placeholder="Bill Number" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="bill-label" for="billDate">Bill Date</label>
+                            <input id="billDate" type="date" placeholder="Date" class="form-control" />
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="button" onclick="increaseBillNumber()" class="mi-btn mi-btn-soft">Next Bill Number</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mi-card">
+                    <div class="mi-card-title">
+                        <h3>Communication Details</h3>
+                        <span>Lorry, driver and route</span>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <div class="form-outline">
+                                <input type="text" id="lrNumber" placeholder="Lorry Number" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-outline">
+                                <input type="text" id="lrOwner" placeholder="Lorry Owner Name" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-outline">
+                                <input type="text" id="drName" placeholder="Driver Name" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-outline">
+                                <input type="text" id="dlNumber" placeholder="DL No." class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <div class="form-outline">
+                                <input type="text" id="shipFrom" placeholder="From" class="form-control" />
+                                <div class="shipFrom-autocom-box"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-outline">
+                                <input type="text" id="consignor" placeholder="Consignor" class="form-control" />
+                                <div class="consignor-autocom-box"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="form-outline">
+                                <textarea id="cgrAddress" placeholder="Consignor Address" class="form-control"></textarea>
+                                <div class="consignor-address-autocom-box"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <div class="form-outline">
+                                <input type="text" id="shipTo" placeholder="To" class="form-control" />
+                                <div class="shipTo-autocom-box"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-outline">
+                                <input type="text" id="consignee" placeholder="Consignee" class="form-control" />
+                                <div class="consignee-autocom-box"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="form-outline">
+                                <textarea id="cgeAddress" placeholder="Consignee Address" class="form-control"></textarea>
+                                <div class="consignee-address-autocom-box"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mi-card">
+                    <div class="mi-card-title">
+                        <h3>Goods Details</h3>
+                        <span>Bales, weight, rate and payment</span>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-2">
+                            <label class="bill-label" for="balesNumber">Number of Bales</label>
+                            <input type="number" onchange="calculateBill()" onkeyup="calculateBill()" value="0" id="balesNumber" placeholder="Number of Bales" class="form-control" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="bill-label" for="quality">Quality</label>
+                            <input type="text" id="quality" placeholder="Quality" class="form-control" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="bill-label" for="weight">Weight</label>
+                            <input type="text" id="weight" placeholder="Weight" class="form-control" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="bill-label" for="rate">Rate Per Bale</label>
+                            <input type="number" onchange="calculateBill()" onkeyup="calculateBill()" id="rate" value="0" placeholder="Rate Per Bale" class="form-control" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="bill-label" for="advancePay">Advance Paid</label>
+                            <input type="number" onchange="calculateBill()" onkeyup="calculateBill()" id="advancePay" value="0" placeholder="Advance Amount Paid in Rupees" class="form-control" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="bill-label" for="totalPay">Total Amount Payable</label>
+                            <input type="text" id="totalPay" placeholder="Total Amount Payable in Rupees" value="0" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <label class="bill-label" for="prNumber">P.R Number</label>
+                            <input type="text" id="prNumber" placeholder="P.R Number" class="form-control" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="bill-label" for="pMark">P.Mark</label>
+                            <input type="text" id="pMark" placeholder="P.Mark" class="form-control" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="bill-label" for="lotNumber">Lot Number</label>
+                            <input type="text" id="lotNumber" placeholder="Lot Number" class="form-control" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="bill-label" for="invoiceNumber">Invoice Number</label>
+                            <input type="text" id="invoiceNumber" placeholder="Invoice Number" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="bill-label" for="remarksList">Select Remark</label>
+                            <select class="form-select font-weight-bold" id="remarksList" aria-label="Remark">
+                                <option selected>Select Remark</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="bill-label" for="note">Note</label>
+                            <input type="text" id="note" placeholder="Note" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mi-card">
+                    <div class="mi-card-title">
+                        <h3>Generate</h3>
+                        <span>Print the old bill</span>
+                    </div>
+                    <div class="bill-actions">
+                        <button type="button" onclick="generateBill(event, 'old')" class="mi-btn mi-btn-primary">Generate Bill</button>
+                        <button type="button" onclick="generateBill(event, 'old', true)" class="mi-btn mi-btn-secondary">Save as PDF</button>
+                    </div>
+                </div>
+            </form>
+
+            <section class="mi-preview" id="liveBill">
+                <div class="mi-preview-head">
+                    <div>
+                        <h3>Live Bill Preview</h3>
+                        <p>Type above and the bill below updates as you go. Changed lines flash amber.</p>
+                    </div>
+                    <div class="mi-preview-tabs" role="tablist" aria-label="Bill format">
+                        <button type="button" class="mi-preview-tab is-active" data-format="old">Cotton LR</button>
+                    </div>
+                </div>
+                <div class="mi-preview-stage" id="liveBillStage">
+                    <iframe id="liveBillFrame" title="Live bill preview"></iframe>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <script src="../../data/data.js"></script>
+    <script src="../../data/predefined.js"></script>
+    <script src="./inputCase.js"></script>
+    <script src="./generateBill.js"></script>
+    <script src="./generateBillLivePreview.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="./predefined.css" />
+    <link rel="stylesheet" href="./generateBill.css" />
+    <title>Offline Bill</title>
+</head>
+
+<body class="mi-body">
+    <header class="mi-topbar">
+        <div class="mi-topbar-inner">
+            <div class="mi-brand">
+                <div class="mi-brand-mark">JHT</div>
+                <div>
+                    <h1>Offline Bill</h1>
+                    <p>Fill the offline format and print it</p>
+                </div>
+            </div>
+            <div class="mi-topbar-actions">
+                <span class="mi-user-chip">Signed in as <b id="user"></b></span>
+                <a href="./predefined.html" class="mi-btn mi-btn-ghost">Predefined Info</a>
+                <a href="./homepage.html" class="mi-btn mi-btn-ghost">Back to Home</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="mi-shell mi-shell-form">
+        <section class="mi-main">
+            <div class="mi-section-head">
+                <div class="mi-section-icon">📄</div>
+                <div>
+                    <h2>Offline Bill information</h2>
+                    <p>The bill below uses the same fields and updates while you type.</p>
+                </div>
+            </div>
+
+            <form id="offlineBillForm">
+                <div class="mi-card">
+                    <div class="mi-card-title">
+                        <h3>Bill &amp; Lorry</h3>
+                        <span>Number, date, lorry and driver</span>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <label class="bill-label" for="offBillNo">Bill No.</label>
+                            <input id="offBillNo" type="text" inputmode="numeric" class="form-control" value="0001" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="bill-label" for="offBillDate">Date</label>
+                            <input id="offBillDate" type="date" class="form-control" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="bill-label" for="offLrNo">Lorry No.</label>
+                            <input id="offLrNo" type="text" class="form-control" placeholder="Lorry No." />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="bill-label" for="offLrOwner">Lorry Owner Name</label>
+                            <input id="offLrOwner" type="text" class="form-control" placeholder="Lorry Owner Name" />
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="bill-label" for="offDName">Driver Name</label>
+                            <input id="offDName" type="text" class="form-control" placeholder="Driver Name" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="bill-label" for="offDlN">DL No.</label>
+                            <input id="offDlN" type="text" class="form-control" placeholder="DL No." />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="bill-label" for="offFrom">From</label>
+                            <input id="offFrom" type="text" class="form-control" placeholder="From" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="bill-label" for="offTo">To</label>
+                            <input id="offTo" type="text" class="form-control" placeholder="To" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mi-card">
+                    <div class="mi-card-title">
+                        <h3>Branch Offices</h3>
+                        <span>Branch names and mobile numbers printed under the header</span>
+                    </div>
+                    <div id="branchRows" class="mi-branch-rows"></div>
+                    <button type="button" id="addBranchBtn" class="mi-btn mi-btn-soft">+ Add New Branch</button>
+                </div>
+
+                <div class="mi-card">
+                    <div class="mi-card-title">
+                        <h3>Consignor &amp; Consignee</h3>
+                        <span>Names and addresses</span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="bill-label" for="offConsignor">Consignor</label>
+                            <input id="offConsignor" type="text" class="form-control" placeholder="Consignor" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="bill-label" for="offConsignorAddress">Consignor Address</label>
+                            <input id="offConsignorAddress" type="text" class="form-control" placeholder="Consignor Address" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="bill-label" for="offConsignee">Consignee</label>
+                            <input id="offConsignee" type="text" class="form-control" placeholder="Consignee" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="bill-label" for="offConsigneeAddress">Consignee Address</label>
+                            <input id="offConsigneeAddress" type="text" class="form-control" placeholder="Consignee Address" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mi-card">
+                    <div class="mi-card-title">
+                        <h3>Goods &amp; Amount</h3>
+                        <span>Bales, weight, rate and payment</span>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-12">
+                            <label class="bill-label" for="offDescription">Description of Goods</label>
+                            <input id="offDescription" type="text" class="form-control" placeholder="Description of Goods" />
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-2">
+                            <label class="bill-label" for="offWeight">Weight</label>
+                            <input id="offWeight" type="text" class="form-control" placeholder="Weight" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="bill-label" for="offRate">Rate</label>
+                            <input id="offRate" type="text" class="form-control" placeholder="Rate" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="bill-label" for="offAmount">Amount (Rs.)</label>
+                            <input id="offAmount" type="text" class="form-control" placeholder="Amount" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="bill-label" for="offAdvance">Advance</label>
+                            <input id="offAdvance" type="text" class="form-control" placeholder="Advance" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="bill-label" for="offTotal">Total</label>
+                            <input id="offTotal" type="text" class="form-control" placeholder="Total" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mi-card">
+                    <div class="mi-card-title">
+                        <h3>Remarks</h3>
+                        <span>Two remark lines and the transport tick</span>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="bill-label" for="offRemark1">Remark Line 1</label>
+                            <input id="offRemark1" type="text" class="form-control" placeholder="Remark Line 1" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="bill-label" for="offRemark2">Remark Line 2</label>
+                            <input id="offRemark2" type="text" class="form-control" placeholder="Remark Line 2" />
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="offTransport" checked />
+                                <label class="form-check-label" for="offTransport">Transport A/c only</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mi-card">
+                    <div class="mi-card-title">
+                        <h3>Generate</h3>
+                        <span>Save and open the offline bill</span>
+                    </div>
+                    <button type="button" id="offlineGenerateBtn" class="mi-btn mi-btn-primary">Generate Offline Bill</button>
+                </div>
+            </form>
+
+            <section class="mi-preview">
+                <div class="mi-preview-head">
+                    <div>
+                        <h3>Bill Preview</h3>
+                        <p>The offline bill updates as you type.</p>
+                    </div>
+                </div>
+                <div class="mi-preview-stage" id="previewStage">
+                    <iframe id="previewFrame" title="Offline bill preview"></iframe>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <script src="../../data/data.js"></script>
+    <script src="../../data/predefined.js"></script>
+    <script src="./inputCase.js"></script>
+    <script src="./offlineBillEntry.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,639 @@
+<html>
+
+<head>
+    
+    <title id="title"></title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="./bill.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.16.9/xlsx.full.min.js"></script>
+    <style>
+        table, th, td {
+      border: 1px solid black;
+      border-spacing: 0;
+      
+}
+        .tableBank {
+            border: 1px black;
+            font-size: smaller;
+            font-weight: bold;
+            
+        }
+        
+        .comname{
+
+            background-image: linear-gradient(to bottom,purple, purple,purple);
+        -webkit-background-clip: text;
+        -moz-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        }
+
+        label{
+
+            font-weight: bold;
+        }
+
+        
+        .marks{
+            font-size:small;
+        }
+        .transfer {
+            float: right;
+            
+
+        }
+
+        .mn {
+            width: 400px;
+        }
+
+
+
+        .note1 {
+            width: 700px;
+            
+        }
+
+
+        
+
+        #mailid {
+            width: 250px;
+        }
+
+        #state {
+            width: 500px;
+        }
+
+        .line1 {
+            display: inline;
+            padding-left: 60px;
+        }
+
+       
+
+
+
+        label {
+            text-align: left;
+            padding-right: 10px;
+        }
+
+        .inputt {
+            float: right;
+            inline-size: 3cm;
+        }
+
+        .sizy {
+            width: 180px;
+        }
+
+        .nonee {
+            float: none;
+            inline-size: 3cm;
+            block-size: 1.4cm;
+        }
+
+        .BillNo {
+            display: inline;
+            padding-left: 10px;
+            
+        }
+            #BillNo{
+                font-size: large;
+
+            }
+        .datein {
+            float: right;
+            padding-right: 20%;
+           
+        }
+        #datein{
+            font-size: large;
+        }
+ 
+        #lrno {
+            width: 300px;
+            font-size: large;
+        }
+
+        .lrno {
+            display: inline-flex;
+            padding-left: 10px;
+        }
+
+        .lrOName {
+            padding-left: 250px;
+            padding-top: 0.1rem;
+        }
+
+        #lrOName {
+            width: 350px;
+            font-size: large;
+        }
+
+        #dName {
+            width: 300px;
+            font-size: large;
+        }
+
+        .dName {
+            display: inline-flex;
+            padding-left: 10px;
+        }
+
+        .DlN {
+            padding-left: 312.5px;
+        }
+
+        #DlN {
+            width: 300px;
+            font-size: large;
+        }
+
+        #state0 {
+            width: 300px;
+            font-size: large;
+        }
+
+        .state0 {
+            display: inline-flex;
+            padding-left: 10px;
+        }
+
+        .state1 {
+            padding-left: 393.5px;
+        }
+
+        #state1 {
+            width: 300px;
+            font-size: large;
+        }
+
+        #consir {
+            width: 350px;
+            font-size: large;
+        }
+
+        .consir {
+            display: inline-flex;
+            padding-left: 10px;
+        }
+
+        .consie {
+            padding-left: 212px;
+        }
+
+        #consie {
+            width: 350px;
+            font-size: large;
+        }
+
+
+
+        .consiradd {
+            display: inline-flex;
+            padding-left: 100px;
+            width: auto;
+        }
+
+        #consiradd {
+            width: 400px;
+            font-size: large;
+        }
+
+        .consieadd {
+            padding-left: 180px;
+        }
+
+        #consieadd {
+            width: 400px;
+            font-size: large;
+        }
+
+        hr {
+            border: 1px solid black;
+        }
+
+        .bottom-container {
+            padding-bottom: 5px;
+        }
+
+        .top-one {
+            display: inline;
+            float: left;
+          
+            
+
+        }
+           input{
+               border: 1px solid lightgrey;
+           }
+
+           .line1{
+               padding-left: 5px;
+               font-size:x-small;
+           }
+       .bottomlast-container {
+           padding-top: 20px;
+        }
+
+        .mn{
+            width: 300px;
+            border: none;
+        }
+     
+
+        input{
+            border:none;
+            font-weight: bold;
+        }
+
+        .mainN{
+            padding-left: 50%;
+            font-size: x-large;
+           
+        }
+       
+
+    </style>
+</head>
+
+<body data-live-preview="system" style="background-color: white; font-family: 'Times New Roman', Times, serif;" >
+    <form id="form">
+        <div id="billHeader"></div>
+
+        <hr style="margin: 0; padding: 0;" />
+
+
+
+    <div class="middle-container" style="font-size: larger; background-color: white;">
+
+            <div class="bill-fields">
+                <div class="bill-field">
+                    <label>No.</label>
+                    <input style="background-color: white; color: black;" type="text" value="" id="BillNo" disabled>
+                </div>
+                <div class="bill-field">
+                    <label>Date</label>
+                    <input style="background-color: white; color: black;" type="date" id="datein">
+                </div>
+                <div class="bill-field">
+                    <label>Lorry No.</label>
+                    <input style="background-color: white; color: black;" type="text" id="lrNo" disabled>
+                </div>
+                <div class="bill-field">
+                    <label>Lorry Owner Name:</label>
+                    <input style="background-color: white; color: black;" type="text" id="lrOName" disabled>
+                </div>
+                <div class="bill-field">
+                    <label>Driver Name:</label>
+                    <input style="background-color: white; color: black;" type="text" id="dName" disabled>
+                </div>
+                <div class="bill-field">
+                    <label>DL No.</label>
+                    <input style="background-color: white; color: black;" type="text" id="DlN" disabled>
+                </div>
+                <div class="bill-field">
+                    <label>From:</label>
+                    <input style="background-color: white; color: black;" type="text" id="state0" disabled>
+                </div>
+                <div class="bill-field">
+                    <label>To:</label>
+                    <input style="background-color: white; color: black;" type="text" id="state1" disabled>
+                </div>
+                <div class="bill-field">
+                    <label>Consignor:</label>
+                    <input style="background-color: white; color: black;" type="text" id="consir" disabled>
+                </div>
+                <div class="bill-field">
+                    <label>Consignee:</label>
+                    <input style="background-color: white; color: black;" type="text" id="consie" disabled>
+                </div>
+            </div>
+
+            <div class="bill-addresses">
+                <p style="background-color: white; color: black;" id="consiradd" disabled></p>
+                <p style="background-color: white; color: black;" id="consieadd"></p>
+            </div>
+
+            <hr style="margin: 0; padding: 0;" />
+
+        </div>
+  
+        <div class="bottom-container row  mt-2">
+            <div class="col-3" >
+                <table class="bill-inputs" style="width: 100%;">
+                    <thead >
+                        <tr >
+                            <th style="text-align: center; font-weight: 900; ">Description of Goods</th> 
+                        </tr>
+                    </thead >
+                    <tbody style="font-weight:bold;">
+                        <tr >
+                            <td style="padding-left:2%;"><span class="field-label">No. of Bales:</span> <span class="field-value" id="bales"></span></td>
+                          </tr>
+        
+                          <tr>
+                            <td style="padding-left:2%;"><span class="field-label">Quality:</span> <span class="field-value" id="quality"></span></td>
+                          </tr>
+        
+                          <tr>
+                            <td style="padding-left:2%;"><span class="field-label">P.R No.</span> <span class="field-value" id="prNumber"></span></td>
+                          </tr>
+        
+                          <tr>
+                            <td style="padding-left:2%;"><span class="field-label">P.Mark:</span> <span class="field-value" id="pMark"></span></td>
+                          </tr>
+        
+                          <tr>
+                            <td style="padding-left:2%;"><span class="field-label">Lot No.</span> <span class="field-value" id="lotNumber"></span></td>
+                          </tr>
+        
+                          <tr>
+                            <td style="padding-left:2%;"><span class="field-label">Invo No.</span> <span class="field-value" id="invoNumber"></span></td>
+                          </tr>
+                    </tbody>
+                   </table>
+            </div>
+            <div class="col-2">
+                <table class="bill-inputs" style="width: 100%; ">
+                    <thead >
+                        <tr >
+                            <th style="text-align: center; font-weight: 900;">Weight</th> 
+                        </tr>
+                    </thead>
+                    <tbody style="font-weight:bold ;">
+                          <tr>
+                            <td class="" style="text-align:center; padding-top: 26%; padding-bottom: 26%; font-size: x-large;"><span id="weight"></span></td>
+                          </tr>
+                    </tbody>
+                   </table>
+            </div>
+            <div class="col-2">
+                <table class="bill-inputs" style="width: 100%; ">
+                    <thead>
+                        <tr>
+                            <th style="text-align: center; font-weight: 900;">Rate Per Bale</th> 
+                        </tr>
+                    </thead>
+                    <tbody style="font-weight:bold ;">
+                        <tr >
+                            <td  style="text-align:center; padding-top: 26%; padding-bottom: 26%; font-size: x-large;"><span id="rate"></span></td>
+                          </tr>
+                    </tbody>
+                   </table>
+            </div>
+            <div class="col-2">
+                <table class="bill-inputs" style="width: 100%; ">
+                    <thead>
+                        <tr>
+                            <th style="text-align: center; font-weight: 900;">Amount</th> 
+                        </tr>
+                    </thead>
+                    <tbody style="font-weight:bold ;">
+                        <tr >
+                            <td style="padding-top: 8%; padding-bottom: 8%; font-size: larger;"><span class="field-label">-----</span> <span class="field-value"></span></td>
+                          </tr>
+        
+                          <tr>
+                            <td style="padding-top: 8%; font-size: larger;"><span class="field-label">Advance :</span> <span class="field-value" id="advance"></span></td>
+                          </tr>
+                          <tr>
+                            <td style="padding-bottom: 8%; font-size: larger;"><span class="field-label">Total:</span> <span class="field-value" id="total"></span></td>
+                          </tr>
+                    </tbody>
+                   </table>
+            </div>
+            <div class="col-3">
+                <table class="bill-inputs" style="width: 194px; margin-left: auto;">
+                    <thead>
+                        <tr >
+                            <th style="text-align: center; font-weight: 900;">Remark</th> 
+                        </tr>
+                    </thead>
+                    <tbody style="font-weight:bold ;">
+                        <tr >
+                            <td style="padding-top: 8%; padding-bottom: 4%; font-size: large;"><span class="field-label">----</span> <span class="field-value"></span></td>
+                          </tr>
+                        <tr >
+                            <td style="padding-top: 4%; padding-bottom: 4%; font-size: large;"><span class="field-label">----</span> <span class="field-value"></span></td>
+                          </tr>
+                        <tr >
+                            <td style="padding-top: 4%; padding-bottom: 8%; font-size: large;"><span class="field-label"><img width="15px" height="15px" src="../images//tick.png" /></span> <span class="field-value" id="remark"></span></td>
+                          </tr>
+                    </tbody>
+                   </table>
+            </div>
+           
+        </div>
+
+        <hr style="margin: 0; padding: 0;"/>
+
+
+        <div id="billFooter"></div>
+        <script src="./billFooter.js"></script>
+        
+    </form>
+    <script src="../../data/data.js"></script>
+    <script src="../../data/predefined.js"></script>
+    <script>
+        //--Loading Bill Data
+            const currentBillNumber = localStorage.getItem("billNumber");
+            const currentBillDate = localStorage.getItem("billDate");
+            const lorryNumber = localStorage.getItem("lorryNumber");
+            const lorryOwnerName = localStorage.getItem("lorryOwnerName");
+            const driverName = localStorage.getItem("driverName");
+            const dlNumber = localStorage.getItem("dlNumber");
+            const shipFrom = localStorage.getItem("shipFrom");
+            const shipTo = localStorage.getItem("shipTo");
+            const consignorName = localStorage.getItem("consignor");
+            const consignorAddress = localStorage.getItem("consignorAddress");
+            const consigneeName = localStorage.getItem("consignee");
+            const consigneeAddress = localStorage.getItem("consigneeAddress");
+            const numberBales = localStorage.getItem("numberBales");
+            const quality = localStorage.getItem("quality");
+            const weight = localStorage.getItem("weight");
+            const rate = localStorage.getItem("rate");
+            const advancePay = localStorage.getItem("advancePay");
+            const totalPayable = localStorage.getItem("totalPayable");
+            const prNumber = localStorage.getItem("prNumber");
+            const pMark = localStorage.getItem("pMark");
+            const lotNumber = localStorage.getItem("lotnumber");
+            const invoiceNumber = localStorage.getItem("invoiceNumber");
+            const remark = localStorage.getItem("remark");
+            const noteData = localStorage.getItem("note");
+
+            //------------------------------------------------------------
+            //Setting Title
+            document.querySelector(
+            "#title"
+            ).innerHTML = `${lorryNumber}-${currentBillNumber} `;
+
+            //---------------------------------------------------------
+            //Setting Bill Data
+
+            // The header is drawn and filled by billHeader.js.
+
+            // The branch offices and the signature note are printed by
+            // billDisplay.js, so every bill uses the same layout.
+
+            document.querySelector("#disclaimer").innerHTML = company.disclaimer
+            ? "Disclaimer: " + company.disclaimer
+            : "Disclaimer: " + defaultValue;
+
+            document.querySelector("#lrNo").value = lorryNumber
+            ? lorryNumber
+            : defaultValue;
+
+            document.querySelector("#dName").value = driverName
+            ? driverName
+            : defaultValue;
+
+            document.querySelector("#state0").value = shipFrom
+            ? shipFrom
+            : defaultValue;
+
+            document.querySelector("#consir").value = consignorName
+            ? consignorName
+            : defaultValue;
+
+            document.querySelector("#consiradd").innerHTML = consignorAddress
+            ? consignorAddress
+            : defaultValue;
+
+            document.querySelector("#lrOName").value = lorryOwnerName
+            ? lorryOwnerName
+            : defaultValue;
+
+            document.querySelector("#DlN").value = dlNumber
+            ? dlNumber
+            : defaultValue;
+
+            document.querySelector("#state1").value = shipTo ? shipTo : defaultValue;
+
+            document.querySelector("#consie").value = consigneeName
+            ? consigneeName
+            : defaultValue;
+
+            document.querySelector("#consieadd").innerHTML = consigneeAddress
+            ? consigneeAddress
+            : defaultValue;
+
+            document.querySelector("#datein").value = currentBillDate
+            ? currentBillDate
+            : new Date().toISOString().substr(0, 10);
+
+            document.querySelector("#BillNo").value = currentBillNumber
+            ? currentBillNumber
+            : defaultValue;
+
+            document.querySelector("#bales").innerHTML = numberBales
+            ? numberBales
+            : defaultValue;
+
+            document.querySelector("#quality").innerHTML = quality
+            ? quality
+            : defaultValue;
+
+            document.querySelector("#prNumber").innerHTML = prNumber
+            ? prNumber
+            : defaultValue;
+
+            document.querySelector("#pMark").innerHTML = pMark ? pMark : defaultValue;
+
+            document.querySelector("#lotNumber").innerHTML = lotNumber
+            ? lotNumber
+            : defaultValue;
+
+            document.querySelector("#invoNumber").innerHTML = invoiceNumber
+            ? invoiceNumber
+            : defaultValue;
+
+            document.querySelector("#weight").innerHTML = weight ? weight : defaultValue;
+
+            document.querySelector("#rate").innerHTML = rate ? `${rate}/-` : defaultValue;
+
+            document.querySelector("#advance").innerHTML = advancePay
+            ? advancePay
+            : defaultValue;
+
+            document.querySelector("#total").innerHTML = totalPayable
+            ? totalPayable
+            : defaultValue;
+
+            
+            document.querySelector("#remark").innerHTML = remark
+            ? remark
+            : defaultValue;
+
+            document.querySelector("#note").value = noteData
+            ? predefined.systemBill.notePrefix + noteData
+            : predefined.systemBill.notePrefix + note;
+
+            //--------------------------------------------------------------------------------------------------------
+            document.addEventListener("keydown", function(event){
+            if(event.key === "Escape"){
+            const body = document.getElementsByTagName('body')[0];
+            body.querySelector("#billType").innerHTML = "Consignee copy";
+            const copy1 = body.cloneNode(true);
+            copy1.querySelector("#billType").innerHTML = "Consignor copy";
+            const copy2 = body.cloneNode(true);
+            copy2.querySelector("#billType").innerHTML = "Driver copy";
+            document.body.appendChild(copy1);
+            document.body.appendChild(copy2);
+            }
+            });
+
+            document.addEventListener("keydown", function(event) {
+    if (event.ctrlKey && event.key === "s") {
+      event.preventDefault();
+      const data = [{
+        lrNumber: currentBillNumber,
+        date: currentBillDate,
+        lorryNumber: lorryNumber,
+        lorryOwnerName: lorryOwnerName,
+        driverName: driverName,
+        dlNumber: dlNumber,
+        shipFrom: shipFrom,
+        shipTo: shipTo,
+        consignee: consigneeName,
+        consigneeAddress: consigneeAddress,
+        consignor: consignorName,
+        consignorAddress: consignorAddress,
+        numberBales: numberBales,
+        quality: quality,
+        prNumber: prNumber,
+        pMark: pMark,
+        lotNumber: lotNumber,
+        invoiceNumber: invoiceNumber,
+        weight: weight,
+        rate: rate,
+        advance: advancePay,
+        total: totalPayable,
+        remark: remark,
+        note: noteData
+
+      },];
+
+      writeToExcel(data, currentBillNumber);
+    }
+  });
+
+// Create a function to write data to Excel
+function writeToExcel(data, number) {
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.json_to_sheet(data);
+  XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+  XLSX.writeFile(wb, `${number}.xlsx`);
+}
+           
+    </script>
+    <script src="./billHeader.js"></script>
+    <script src="./predefinedImages.js"></script>
+    <script src="./systemBillPredefined.js"></script>
+    <script src="./liveBillBridge.js"></script>
+    <script src="./billDisplay.js"></script>
+</body>
+
+</html>

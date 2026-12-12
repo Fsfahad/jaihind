@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="./login.css" />
+    <title>Login</title>
+</head>
+
+<body class="login-body">
+    <main class="login-wrap">
+        <section class="login-card">
+            <aside class="login-brand">
+                <div class="login-brand-top">
+                    <span class="login-logo">JHT</span>
+                    <span class="login-brand-name">
+                        Jai Hind Transport
+                        <span>Billing System</span>
+                    </span>
+                </div>
+
+                <div class="login-brand-copy">
+                    <h1>Bills, declarations and records in one place.</h1>
+                    <p>Sign in to generate bills, print declarations and manage the information used across every format.</p>
+                </div>
+
+                <img src="../images/login.png" class="login-illustration" alt="Billing illustration" />
+
+                <p class="login-brand-foot">Authorised sign-in only</p>
+            </aside>
+
+            <section class="login-panel">
+                <h2>Welcome back</h2>
+                <p class="login-sub">Enter your username and password to open the billing dashboard.</p>
+
+                <form onsubmit="loginUser(); return false;">
+                    <div class="login-field">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" class="login-input" placeholder="Enter a valid username"
+                            autocomplete="username" />
+                    </div>
+
+                    <div class="login-field">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" class="login-input" placeholder="Enter password"
+                            autocomplete="current-password" />
+                    </div>
+
+                    <div id="loginMessage" class="login-message" role="alert" hidden></div>
+
+                    <button type="submit" class="login-btn">Sign In</button>
+                </form>
+
+                <p class="login-hint">
+                    New logins are added by the administrator from the Manage Users page.
+                </p>
+            </section>
+        </section>
+
+        <p class="login-copy">Copyright © 2022-2023. All rights reserved.</p>
+    </main>
+
+    <script src="../../data/login_data.js"></script>
+    <script src="../../data/users.js"></script>
+    <script src="./login.js"></script>
+</body>
+
+</html>

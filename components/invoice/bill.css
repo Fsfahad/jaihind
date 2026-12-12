@@ -1,0 +1,784 @@
+﻿ï»¿.floating-left {
+  float: left;
+}
+
+.floating-right {
+  float: right;
+}
+
+body {
+  font-family: "Times New Roman", Times, serif;
+}
+
+/* Bill content sits above the watermark, but its panels stay transparent so
+   the watermark shows through the empty space between the printed lines. */
+body > *:not(.bill-watermark) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Faint JH logo in the middle of the goods table, on screen and on paper.
+   billHeader.js moves the mark into the goods block, so these percentages are
+   that block's own middle in every layout (a printed bill lays the columns out
+   differently from the screen) and the mark never falls beside the table. */
+.bill-watermark-host {
+  position: relative;
+}
+
+/* The printed columns are kept above the mark, so their borders always stay
+   visible over it (a mark behind them by a negative stacking level can be
+   flattened onto a white box by some print paths). */
+.bill-watermark-host > *:not(.bill-watermark) {
+  position: relative;
+  z-index: 1;
+}
+
+.bill-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  /* Sized as a share of the goods table, so it is the same on screen and on
+     paper: its height then runs from the "Mobiles No." line down to the bank
+     details table. The place itself (50% / 50%) is unchanged. */
+  width: 65%;
+  max-width: 900px;
+  /* No opacity here: the fade is baked into image/jh-soft.png, because a
+     translucent layer prints on an opaque white box over the table lines. */
+  pointer-events: none;
+  z-index: 0;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.bill-watermark img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  border: 0;
+}
+
+/* Print: the page size, orientation and margins are left to the print dialog
+   (no @page size here - a CSS page size is what removes the Portrait /
+   Landscape choice from the dialog). The bill is only scaled down so that one
+   whole bill - header, fields, goods table and footer - stays on one sheet in
+   either orientation. */
+@media print {
+  body {
+    zoom: 0.6;
+  }
+
+  /* Bootstrap paints every cell white when printing, which would hide the
+     watermark behind the goods columns; here they stay see-through so the
+     mark shows through the printed rows exactly as it does on screen. */
+  .bill-watermark-host table,
+  .bill-watermark-host th,
+  .bill-watermark-host td {
+    background-color: transparent !important;
+  }
+}
+
+
+
+
+.fontSet {
+  font-family: "Times New Roman", Times, serif;
+}
+
+.items table, .items th, .items td {
+  border: 1px solid black;
+  border-spacing: 0;
+  border-collapse: collapse;
+}
+/*------------------------------------------------------------------------------
+  Shared rules for every bill format: bill.html, oldBill.html,
+  systemBill.html, offlineBill.html and declaration.html.
+------------------------------------------------------------------------------*/
+
+/* Uploaded images fill the width of their container and keep their original
+   proportions, so any upload (wide, tall or square) looks natural in place.
+   The fixed boxes below (logo, truck, signatures) override this rule. */
+img[data-predefined-image] {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
+#truckImage {
+  width: 172px !important;
+  height: 98px !important;
+}
+
+#logoImage {
+  width: 168px !important;
+  height: 98px !important;
+}
+
+#billSignature {
+  width: 230px !important;
+  height: 90px !important;
+}
+
+#declarationSignature {
+  width: 260px !important;
+  height: 90px !important;
+}
+
+#panCardImage {
+  width: 100% !important;
+  height: auto !important;
+}
+
+#declarationHeader {
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+/* Branch offices: two fixed columns, so the branch name and the mobile
+   numbers stay inside their own column and never overlap. */
+.branch-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.branch-table th,
+.branch-table td {
+  border: 1px solid #000;
+  padding: 2px 5px;
+  vertical-align: middle;
+  text-align: left;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+.branch-table th {
+  text-align: left;
+  vertical-align: middle;
+  font-weight: 700;
+  padding: 3px 5px;
+}
+
+.branch-table th:first-child {
+  width: 36%;
+}
+
+.branch-table th:last-child {
+  width: 64%;
+}
+
+.branch-table td.branch-name {
+  width: 36%;
+  font-weight: 700;
+}
+
+.branch-table td.branch-contact {
+  width: 64%;
+  font-weight: 600;
+}
+
+/*------------------------------------------------------------------------------
+  Standardized bill footer shared by every bill format (new, old, system,
+  offline). Three sections: signature/GST on the left, bank details on the
+  right, terms & conditions below, then a full-width separator line.
+------------------------------------------------------------------------------*/
+.bill-footer {
+  margin-top: 8px;
+  font-family: "Times New Roman", Times, serif;
+  color: #000;
+  clear: both;
+  width: 100%;
+}
+
+#billFooter {
+  clear: both;
+  width: 100%;
+}
+
+.bill-footer .footer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.bill-footer .footer-left {
+  flex: 1 1 60%;
+  min-width: 0;
+}
+
+.bill-footer .footer-right {
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+.bill-footer .footer-signed-label {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin: 0 0 4px;
+}
+
+.bill-footer .footer-note {
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin: 4px 0 0;
+}
+
+.bill-footer .footer-gst {
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin: 6px 0 0;
+}
+
+.bill-footer .footer-disclaimer {
+  font-size: 18px;
+  font-weight: 500;
+  text-align: left;
+  margin: 8px 0 4px;
+  line-height: 1.3;
+  color: #ff0000;
+  border: 1px solid #000;
+  padding: 4px 6px;
+  break-inside: avoid;
+}
+
+.bill-footer .footer-separator {
+  border: 0;
+  border-top: 1px solid #000;
+  margin: 4px 0 0;
+  width: 100%;
+}
+
+.bill-footer .bank-details-table {
+  border: 1px solid #000;
+  border-collapse: collapse;
+  font-size: 24px;
+  font-weight: 700;
+  text-align: left;
+  margin-left: auto;
+}
+
+.bill-footer .bank-details-table td {
+  border: 1px solid #000;
+  padding: 3px 8px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.bill-footer .bank-details-table input {
+  border: none;
+  background: transparent;
+  font-weight: 700;
+  font-size: 24px;
+  color: #000;
+  width: auto;
+}
+
+.bill-footer .bank-details-table span {
+  font-weight: 700;
+  font-size: 24px;
+}
+
+@media print {
+  .bill-footer {
+    break-inside: avoid;
+  }
+  .bill-footer .bank-details-table {
+    break-inside: avoid;
+  }
+  .bill-footer .footer-separator {
+    break-after: avoid;
+  }
+}
+
+/* The computer generated note is always printed in normal font style. */
+.generating-note,
+#generatingNote {
+  display: block;
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  font-weight: 400 !important;
+  font-style: normal !important;
+  text-transform: none;
+  color: #000;
+}
+
+/* The extra GSTIN line and the custom GSTIN text line. */
+#gstInCustom {
+  display: block;
+  margin: 0;
+  font-size: medium;
+  font-weight: 600;
+}
+
+@media print {
+  img[data-predefined-image] {
+    break-inside: avoid;
+  }
+}
+/*------------------------------------------------------------------------------
+  Shared bill header (drawn by billHeader.js) - one look on every bill format.
+------------------------------------------------------------------------------*/
+.bill-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 4px 16px;
+  align-items: start;
+  padding: 4px 6px 2px;
+  font-family: "Times New Roman", Times, serif;
+  color: #000;
+  /* Transparent, so the watermark is not covered by a white panel. */
+  background: transparent;
+  text-align: left;
+}
+
+.bill-header p {
+  margin: 0;
+}
+
+.bill-header-left {
+  min-width: 0;
+}
+
+.bill-header-brand {
+  display: flex;
+  /* The truck mark and the logo share one vertical alignment, so they sit
+     on the same line instead of one being pushed down. No gap and no side
+     padding: the two marks sit as close together as their pictures allow. */
+  align-items: center;
+  gap: 0;
+}
+
+.bill-header-brand img {
+  flex: 0 0 auto;
+}
+
+.bill-header #truckImage {
+  width: 172px;
+  height: 98px;
+  object-fit: contain;
+}
+
+.bill-header #logoImage {
+  width: 168px;
+  height: 98px;
+  object-fit: contain;
+  margin-top: 0;
+}
+
+.bill-header-subject {
+  margin-top: 20px !important;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.bill-header-company {
+  display: inline-block;
+  margin: 2px 0 0;
+  padding: 1px 5px;
+  color: #800020;
+  /* Mathematical bold italic: a serif set in real bold italic, the way a
+     formula's variables are printed. A maths font such as Cambria Math has no
+     bold or italic face, so it renders as plain roman; a text serif with both
+     faces keeps the slanted, heavy look on screen and on paper. */
+  font-family: "Times New Roman", Times, Georgia, serif;
+  /* The bill prints at 0.92 zoom, so 33px here reads 30px on paper, the size
+     asked for. */
+  font-size: 33px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.25;
+  width: fit-content;
+}
+
+.bill-header-agent {
+  margin-top: 1px !important;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.bill-header-lines {
+  border-collapse: collapse;
+  width: auto;
+}
+
+.bill-header-lines td {
+  border: 0;
+  padding: 0;
+  vertical-align: top;
+}
+
+.bill-header-lines p {
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.bill-header-lines #gstIn {
+  margin-top: 5px;
+}
+
+.bill-header-lines #billType {
+  color: red;
+  margin-left: 4px;
+}
+
+.bill-header-right {
+  min-width: 0;
+}
+
+.bill-header-right p {
+  font-size: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* The JH QR code in the header: it stands between the company name column and
+   the branch office table. billHeader.js gives it the same height as the
+   branch table; the width follows the picture's own proportions (a square
+   PNG fills the box), so the picture is never stretched. */
+.bill-header-qr-row {
+  /* Side by side: the QR code on the left, the branch office table beside it. */
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.bill-header-qr {
+  flex: 0 0 auto;
+  flex-basis: auto;
+  position: relative;
+  /* The width and the height are both set by billHeader.js to the branch
+     table's height, so the code sits beside the table as a square. */
+  width: 0;
+  height: 150px;
+  line-height: 0;
+  overflow: hidden;
+}
+
+/* Taken out of the flow: the picture's own pixel size must not widen the box
+   (an oversized upload would otherwise push the branch table to nothing), so
+   it simply fills the box the script measured. */
+.bill-header-qr img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  border: 0;
+}
+
+.bill-header-right .branch-table {
+  /* Natural width first: the table keeps its columns wide and only gives the
+     QR code its share when the column is too narrow. */
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-bottom: 3px;
+}
+
+.bill-header table,
+.bill-header th,
+.bill-header td {
+  border: 0;
+}
+
+.bill-header .branch-table,
+.bill-header .branch-table th,
+.bill-header .branch-table td {
+  border: 1px solid #000;
+}
+
+.bill-header-contact {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 3px;
+}
+
+.bill-header-contact td {
+  padding: 0;
+  vertical-align: top;
+}
+
+.bill-header-contact #pan {
+  margin-right: 18px;
+  white-space: nowrap;
+}
+
+.bill-header-address {
+  font-weight: 600;
+}
+
+.bill-header-contacts {
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .bill-header {
+    grid-template-columns: 1fr;
+  }
+
+  .bill-header #truckImage {
+    width: 104px;
+    height: 60px;
+  }
+
+  .bill-header #logoImage {
+    width: 112px;
+    height: 66px;
+  }
+}
+
+/*------------------------------------------------------------------------------
+  Signature block: the signature image, the typed digital signature in bold
+  italic, the editable note under it and the two signature captions.
+------------------------------------------------------------------------------*/
+div.signature {
+  display: block;
+  text-align: left;
+  margin: 6px 0 2px;
+  padding: 0;
+  break-inside: avoid;
+}
+
+#billSignature {
+  display: block !important;
+  width: 250px !important;
+  height: 100px !important;
+  margin: 40px 0 0 0 !important;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.signature-line {
+  margin: 2px 0 0 0 !important;
+  font-size: 24px;
+  font-style: italic !important;
+  font-weight: 700 !important;
+  text-align: left;
+}
+
+.signature-note {
+  margin: 2px 0 0 0;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 700;
+  text-align: left;
+}
+
+.signature-custom {
+  display: block;
+  margin: 6px 0 0;
+  font-size: 24px;
+  font-weight: 400;
+  font-style: italic;
+  text-transform: none;
+  color: #000;
+  text-align: left;
+}
+
+.signature-datetime {
+  display: block;
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  font-style: normal;
+  color: #000;
+  text-align: left;
+}
+
+.signature-name {
+  display: block;
+  margin: 6px 0 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-style: normal;
+  color: #000;
+  text-align: left;
+}
+
+.signature-captions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 24px;
+  margin: 2px 8px 0;
+}
+
+.signature-captions .sign1,
+.signature-captions .sign2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+div.signature .generating-note,
+div.signature #generatingNote {
+  margin: 2px auto 0;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/*------------------------------------------------------------------------------
+  Bill fields (bill number, date, lorry, driver, from/to, consignor/consignee).
+  Two columns, each pair on one grid: the label starts at the same place in
+  every row and the value starts at one fixed place after it. Long values wrap
+  in their own column and never push the neighbouring fields around.
+------------------------------------------------------------------------------*/
+.bill-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 28px;
+  row-gap: 4px;
+  align-items: center;
+  margin: 4px 0;
+  /* The same size as the goods table details, so the bill number, lorry,
+     driver, from/to and consignor/consignee lines read as large as the
+     table below them. */
+  font-size: 18px;
+}
+
+.bill-field {
+  display: grid;
+  grid-template-columns: var(--bill-label-width, 9.5em) minmax(0, 1fr);
+  column-gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.bill-field > label,
+.bill-field > .field-label {
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+}
+
+.bill-field > input,
+.bill-field > p,
+.bill-field > .field-value {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  float: none;
+  box-sizing: border-box;
+}
+
+/* A date picker keeps its natural width but still starts at the fixed place. */
+.bill-field > input[type="date"] {
+  width: auto;
+  max-width: 100%;
+}
+
+/* Consignor/consignee addresses sit under the values they belong to. */
+.bill-addresses {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 28px;
+  align-items: start;
+}
+
+.bill-addresses > p,
+.bill-addresses > input {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding-left: calc(var(--bill-label-width, 9.5em) + 6px);
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+/*------------------------------------------------------------------------------
+  Bill input area: Description of Goods, Weight, Rate Per Bale, Amount and
+  Remarks. Every cell is one fixed label column plus one value column, so the
+  labels start at the same place in every row and the values start at the same
+  fixed place after them. Values are inline blocks, not floats, so a long value
+  wraps inside its own column and never moves another field.
+------------------------------------------------------------------------------*/
+.bill-inputs {
+  --bill-label-share: 41.5%;
+}
+
+.bill-inputs th,
+.bill-inputs td,
+.bill-inputs label,
+.bill-inputs .field-label,
+.bill-inputs span,
+.bill-inputs input {
+  font-size: 18px !important;
+}
+
+.bill-inputs th,
+.bill-inputs td {
+  vertical-align: middle !important;
+}
+
+/* One header height on every box, so Weight and Rate Per Bale start their
+   value row on the same line even when "Rate Per Bale" wraps on a narrow
+   page (A4 print). Their values then sit at the same height as well. */
+.bill-inputs th,
+.bill-inputs thead th {
+  height: 3.6em;
+  vertical-align: middle !important;
+}
+
+.bill-inputs label,
+.bill-inputs .field-label {
+  display: inline-block;
+  width: var(--bill-label-share);
+  margin: 0;
+  padding: 0 0.2em 0 0;
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+
+.bill-inputs td > input,
+.bill-inputs td > .field-value {
+  display: inline-block;
+  width: calc(100% - var(--bill-label-share) - 1.6em);
+  min-width: 0;
+  margin: 0;
+  float: none !important;
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+
+/* Weight and Rate hold a value only, so it fills the whole box. */
+.bill-inputs td > input:only-child {
+  width: 100%;
+}
+
+/* Weight and Rate Per Bale: the entered value sits in the middle of its box
+   (the old and offline bills use inputs, the new and system bills use spans
+   that the cell already centres). */
+#weights,
+#weight,
+#rate {
+  text-align: center;
+}
+
+/* A tick box keeps its natural size next to its label. */
+.bill-inputs td > input[type="checkbox"] {
+  width: auto;
+  height: auto;
+  margin-left: 2px;
+  vertical-align: middle;
+}
+

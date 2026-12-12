@@ -1,0 +1,920 @@
+<html>
+
+<head>
+    
+    <title id="title"></title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.16.9/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="./bill.css">
+    <!-- "Save as PDF" mode (oldBill.html?pdf=1). This block is set before the
+         bill is drawn, so the sheet is A4 landscape and the bill is already at
+         the right size on paper even if a later script is slow, cached or
+         fails. The fit script near the end of the body only makes small
+         corrections on top of these values; its own values are inline and
+         therefore win over this block. -->
+    <script>
+      if (/[?&]pdf=1/.test(location.search)) {
+        document.documentElement.className += " pdf-mode";
+      }
+    </script>
+    <style>
+      @media print {
+        @page {
+          size: A4 landscape;
+          margin: 0;
+        }
+        html.pdf-mode {
+          margin: 0;
+          padding: 0;
+          background: #fff;
+          overflow: hidden;
+        }
+        /* The JH mark sits in the goods block with an absolute place. In this
+           mode that box made the browser open a second, empty sheet, so the
+           mark is held on the sheet itself instead (fixed) and stays in the
+           middle of the page. */
+        html.pdf-mode .bill-watermark {
+          position: fixed;
+          top: 50%;
+          left: 50%;
+          width: 65%;
+          max-width: 900px;
+          transform: translate(-50%, -50%);
+        }
+        html.pdf-mode body {
+          margin: 0;
+          padding: 23.6px;
+          background: #fff;
+          box-sizing: border-box;
+          height: auto;
+          min-height: 0;
+          /* 1122.5 px (A4 landscape width) / 0.8, so the bill is exactly one
+             sheet wide and nothing on the right is cut off. */
+          width: 1403px;
+          zoom: 0.8;
+        }
+      }
+    </style>
+    <style>
+        
+        .tableBank {
+            border: 1px black;
+            border-collapse: collapse;
+            font-size: smaller;
+            font-weight: bold;
+            
+        }
+        
+        .comname{
+
+            background-image: linear-gradient(to bottom,purple, purple,purple);
+        -webkit-background-clip: text;
+        -moz-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        }
+
+        label{
+
+            font-weight: bold;
+        }
+
+        
+        .marks{
+            font-size:small;
+        }
+        .transfer {
+            float: right;
+            
+
+        }
+
+        .mn {
+            width: 400px;
+        }
+
+
+        .table0,
+        .table1,
+        .table2,
+        .table3,
+        .table4 {
+            float: left;
+            font-family: Arial, Helvetica, sans-serif;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: medium;
+           
+
+        }
+
+        .note1 {
+            width: 700px;
+            
+        }
+
+
+        
+
+        #mailid {
+            width: 250px;
+        }
+
+        #state {
+            width: 500px;
+        }
+
+        .line1 {
+            display: inline;
+            padding-left: 60px;
+        }
+
+        .table0 {
+            width: 27%;
+            height: 19.2%;
+        }
+
+        .table1 {
+            width: 12.5%;
+            height: 19.1%;
+        }
+
+        .table2 {
+            width: 12.5%;
+            height: 19.1%;
+        }
+
+        .table3 {
+            width: 20%;
+            height: 19.1%;
+
+        }
+
+        .table4 {
+            width: 28%;
+            height: 19.1%;
+        }
+
+
+        th,
+        td {
+            border: 2px solid black;
+        }
+
+        .almiddle {
+            padding-top: 36px;
+            padding-bottom: 36px;
+
+        }
+
+        .alAxact {
+            padding-top: 11px;
+            padding-bottom: 12px;
+        }
+
+        .alAxact1 {
+            padding-top: 11px;
+            padding-bottom: 11px;
+        }
+
+        label {
+            text-align: left;
+            padding-right: 10px;
+        }
+
+        .inputt {
+            float: right;
+            inline-size: 3cm;
+        }
+
+        .sizy {
+            width: 180px;
+        }
+
+        .nonee {
+            float: none;
+            inline-size: 3cm;
+            block-size: 1.4cm;
+        }
+
+        .BillNo {
+            display: inline;
+            padding-left: 10px;
+            
+        }
+            #BillNo{
+                font-size: large;
+
+            }
+        .datein {
+            float: right;
+            padding-right: 20%;
+           
+        }
+        #datein{
+            font-size: large;
+        }
+ 
+        #lrno {
+            width: 300px;
+            font-size: large;
+        }
+
+        .lrno {
+            display: inline-flex;
+            padding-left: 10px;
+        }
+
+        .lrOName {
+            padding-left: 250px;
+            padding-top: 0.1rem;
+        }
+
+        #lrOName {
+            width: 350px;
+            font-size: large;
+        }
+
+        #dName {
+            width: 300px;
+            font-size: large;
+        }
+
+        .dName {
+            display: inline-flex;
+            padding-left: 10px;
+        }
+
+        .DlN {
+            padding-left: 312.5px;
+        }
+
+        #DlN {
+            width: 300px;
+            font-size: large;
+        }
+
+        #state0 {
+            width: 300px;
+            font-size: large;
+        }
+
+        .state0 {
+            display: inline-flex;
+            padding-left: 10px;
+        }
+
+        .state1 {
+            padding-left: 393.5px;
+        }
+
+        #state1 {
+            width: 300px;
+            font-size: large;
+        }
+
+        #consir {
+            width: 350px;
+            font-size: large;
+        }
+
+        .consir {
+            display: inline-flex;
+            padding-left: 10px;
+        }
+
+        .consie {
+            padding-left: 212px;
+        }
+
+        #consie {
+            width: 350px;
+            font-size: large;
+        }
+
+
+
+        .consiradd {
+            display: inline-flex;
+            padding-left: 100px;
+            width: auto;
+        }
+
+        #consiradd {
+            width: 400px;
+            font-size: large;
+        }
+
+        .consieadd {
+            padding-left: 180px;
+        }
+
+        #consieadd {
+            width: 400px;
+            font-size: large;
+        }
+
+        hr {
+            border: 1px solid black;
+        }
+
+        /* The five input boxes (Description of Goods, Weight, Rate Per Bale,
+           Amount and Ramarks) must all end on the same line. The description
+           box has six rows while the other boxes have fewer, so the five tables
+           are laid out as one flex row and every box stretches to the height of
+           the tallest one instead of keeping its own content height. */
+        .bottom-container {
+            display: flex;
+            align-items: stretch;
+            padding-bottom: 5px;
+        }
+
+        .bottom-container .table0,
+        .bottom-container .table1,
+        .bottom-container .table2,
+        .bottom-container .table3,
+        .bottom-container .table4 {
+            float: none;
+            height: auto;
+        }
+
+        .top-one {
+            display: inline;
+            float: left;
+            padding-right: 55px;
+            
+
+        }
+           th,td{
+               border: 1px solid black;
+           }
+
+           input{
+               border: 1px solid lightgrey;
+           }
+
+           .line1{
+               padding-left: 5px;
+               font-size:x-small;
+           }
+       .bottomlast-container {
+           padding-top: 20px;
+        }
+
+        .mn{
+            width: 300px;
+            border: none;
+        }
+        
+        .tableBranch{
+            border-collapse: collapse;
+            font-weight: bold;
+           font-size: larger;
+          
+        }
+
+        input{
+            border:none;
+            font-weight: bold;
+        }
+
+        .signature{
+            
+            display: block;
+        }
+        .mainN{
+            padding-left: 50%;
+            font-size: x-large;
+            font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+        }
+       
+
+    </style>
+</head>
+
+<body data-live-preview="old" style="background-color: white;" >
+    <form>
+        <div id="billHeader"></div>
+
+        <hr style="margin: 0; padding: 0;" />
+
+
+
+    <div class="middle-container" style="font-size: larger; background-color: white;">
+
+            <div class="bill-fields">
+                <div class="bill-field">
+                    <label>No.</label>
+                    <input style="background-color: white; color: black;" type="text" value="" id="BillNo" disabled>
+                </div>
+                <div class="bill-field">
+                    <label>Date</label>
+                    <input style="background-color: white; color: black;" type="date" id="datein">
+                </div>
+                <div class="bill-field">
+                    <label>Lorry No.</label>
+                    <input style="background-color: white; color: black;" type="text" id="lrNo" disabled>
+                </div>
+                <div class="bill-field">
+                    <label>Lorry Owner Name:</label>
+                    <input style="background-color: white; color: black;" type="text" id="lrOName" disabled>
+                </div>
+                <div class="bill-field">
+                    <label>Driver Name:</label>
+                    <input style="background-color: white; color: black;" type="text" id="dName" disabled>
+                </div>
+                <div class="bill-field">
+                    <label>DL No.</label>
+                    <input style="background-color: white; color: black;" type="text" id="DlN" disabled>
+                </div>
+                <div class="bill-field">
+                    <label>From:</label>
+                    <input style="background-color: white; color: black;" type="text" id="state0" disabled>
+                </div>
+                <div class="bill-field">
+                    <label>To:</label>
+                    <input style="background-color: white; color: black;" type="text" id="state1" disabled>
+                </div>
+                <div class="bill-field">
+                    <label>Consignor:</label>
+                    <input style="background-color: white; color: black;" type="text" id="consir" disabled>
+                </div>
+                <div class="bill-field">
+                    <label>Consignee:</label>
+                    <input style="background-color: white; color: black;" type="text" id="consie" disabled>
+                </div>
+            </div>
+
+            <div class="bill-addresses">
+                <p style="background-color: white; color: black;" id="consiradd" disabled></p>
+                <p style="background-color: white; color: black;" id="consieadd"></p>
+            </div>
+
+            <hr style="margin: 0; padding: 0;" />
+
+        </div>
+  
+        <div class="bottom-container" style="font-weight:800 ;">
+            <table class="table0 bill-inputs">
+                <tr>
+                    <th>Decription of Goods</th>
+                </tr>
+
+                <tr>
+
+                    <td>
+                        <label>No.of Bales: </label>
+                        <input style="background-color: white; font-weight:800 ; color: black;" class="sizy" type="text" id="bales" class="inputt" disabled>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <label>Quality: </label>
+                        <input style="background-color: white; font-weight:800 ; color: black;" class="sizy" type="text" id="QL" class="inputt" disabled>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <label>P.R No.</label>
+                        <input style="background-color: white; font-weight:800 ; color: black;" class="sizy" type="text" id="prno" class="inputt" disabled>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <label>P.Mark: </label>
+                        <input style="background-color: white; font-weight:800 ; color: black;" class="sizy" type="text" id="PM" class="inputt" disabled>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <label>Lot No.</label>
+                        <input style="background-color: white; font-weight:800 ; color: black;" class="sizy" type="text" id="lNo" class="inputt" disabled>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>
+                        <label>Invo No.</label>
+                        <input style="background-color: white;  font-weight:800 ; color: black;" class="sizy" type="text" id="InNo" class="inputt" disabled>
+                    </td>
+                </tr>
+            </table>
+
+            <table class="table1 bill-inputs">
+                <tr>
+                    <th>Weight</th>
+                </tr>
+                <tr>
+                    <td class="almiddle">
+                        <input style="background-color: white;  font-weight:700 ; font-size: large; color: black;" type="text" id="weights" class="nonee" class="inputt" disabled>
+                    </td>
+                </tr>
+            </table>
+
+            <table class="table2 bill-inputs" style="padding-bottom: 50px;">
+                <tr>
+                    <th>Rate Per Bale</th>
+                </tr>
+                <tr style="padding-bottom: 100px;">
+                    <td class="almiddle">
+                        <input style="background-color: white;  font-weight:900 ; font-size: large; color: black;" type="text" id="rate" class="nonee" class="inputt" disabled>
+                    </td>
+
+                </tr>
+            </table>
+
+            <table class="table3 bill-inputs"style="padding-right:0;" >
+                <tr>
+                    <th>Amount</th>
+                </tr>
+                <tr>
+                    <td class="alAxact">
+                        <label>-----</label>
+                        <input style="background-color: white; color: black; " type="text" value="" id="iRs" class="inputt" disabled>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="alAxact">
+                        <label>Advance</label>
+                        <input style="background-color: white; font-weight:900 ; font-size: large; color: black;" type="text" value="0.0" id="aRs" class="inputt" disabled>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="alAxact" style="padding-bottom: 9px;">
+                        <label style="font-size: large;">Total</label>
+                        <input style="background-color: white; font-weight:900 ; font-size: large; color: black;"  style="font-size: large;" type="text" value="0.0" id="tRs" class="inputt" disabled>
+                    </td>
+                </tr>
+            </table>
+
+            <table class="table4 bill-inputs">
+                <tr>
+                    <th>Ramarks</th>
+                </tr>
+                <tr>
+                    <td class="alAxact1">
+                        <label>----</label>
+                        <input style="background-color: white;" type="text" name="" id="tbb" class="inputt">
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="alAxact1">
+                        <label>----</label>
+                        <input style="background-color: white ;" type="text" name="" id="tp" class="inputt">
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="alAxact1">
+                        <label aria-hidden="true"></label>
+                        <input  style="font-weight: 900; background-color: white; color: black;" type="text" name=""  id="remark" class="" value="">
+                        <img width="15px" height="15px" src="../images//tick.png" />
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <hr style="margin: 0; padding: 0;"/>
+
+
+        <div id="billFooter"></div>
+        <script src="./billFooter.js"></script>
+        
+    </form>
+    <script src="../../data/data.js"></script>
+    <script src="../../data/predefined.js"></script>
+    <script>
+        //--Loading Bill Data
+            const currentBillNumber = localStorage.getItem("billNumber");
+            const currentBillDate = localStorage.getItem("billDate");
+            const lorryNumber = localStorage.getItem("lorryNumber");
+            const lorryOwnerName = localStorage.getItem("lorryOwnerName");
+            const driverName = localStorage.getItem("driverName");
+            const dlNumber = localStorage.getItem("dlNumber");
+            const shipFrom = localStorage.getItem("shipFrom");
+            const shipTo = localStorage.getItem("shipTo");
+            const consignorName = localStorage.getItem("consignor");
+            const consignorAddress = localStorage.getItem("consignorAddress");
+            const consigneeName = localStorage.getItem("consignee");
+            const consigneeAddress = localStorage.getItem("consigneeAddress");
+            const numberBales = localStorage.getItem("numberBales");
+            const quality = localStorage.getItem("quality");
+            const weight = localStorage.getItem("weight");
+            const rate = localStorage.getItem("rate");
+            const advancePay = localStorage.getItem("advancePay");
+            const totalPayable = localStorage.getItem("totalPayable");
+            const prNumber = localStorage.getItem("prNumber");
+            const pMark = localStorage.getItem("pMark");
+            const lotNumber = localStorage.getItem("lotnumber");
+            const invoiceNumber = localStorage.getItem("invoiceNumber");
+            const remark = localStorage.getItem("remark");
+            const noteData = localStorage.getItem("note");
+
+            //------------------------------------------------------------
+            //Setting Title
+            document.querySelector(
+            "#title"
+            ).innerHTML = `${lorryNumber}-${currentBillNumber} `;
+
+            //---------------------------------------------------------
+            //Setting Bill Data
+
+            // The header is drawn and filled by billHeader.js.
+
+            document.querySelector("#lrNo").value = lorryNumber
+            ? lorryNumber
+            : defaultValue;
+
+            document.querySelector("#dName").value = driverName
+            ? driverName
+            : defaultValue;
+
+            document.querySelector("#state0").value = shipFrom
+            ? shipFrom
+            : defaultValue;
+
+            document.querySelector("#consir").value = consignorName
+            ? consignorName
+            : defaultValue;
+
+            document.querySelector("#consiradd").innerHTML = consignorAddress
+            ? consignorAddress
+            : defaultValue;
+
+            document.querySelector("#lrOName").value = lorryOwnerName
+            ? lorryOwnerName
+            : defaultValue;
+
+            document.querySelector("#DlN").value = dlNumber
+            ? dlNumber
+            : defaultValue;
+
+            document.querySelector("#state1").value = shipTo ? shipTo : defaultValue;
+
+            document.querySelector("#consie").value = consigneeName
+            ? consigneeName
+            : defaultValue;
+
+            document.querySelector("#consieadd").innerHTML = consigneeAddress
+            ? consigneeAddress
+            : defaultValue;
+
+            document.querySelector("#datein").value = currentBillDate
+            ? currentBillDate
+            : new Date().toISOString().substr(0, 10);
+
+            document.querySelector("#BillNo").value = currentBillNumber
+            ? currentBillNumber
+            : defaultValue;
+
+            document.querySelector("#bales").value = numberBales
+            ? numberBales
+            : defaultValue;
+
+            document.querySelector("#QL").value = quality
+            ? quality
+            : defaultValue;
+
+            document.querySelector("#prno").value = prNumber
+            ? prNumber
+            : defaultValue;
+
+            document.querySelector("#PM").value = pMark ? pMark : defaultValue;
+
+            document.querySelector("#lNo").value = lotNumber
+            ? lotNumber
+            : defaultValue;
+
+            document.querySelector("#InNo").value = invoiceNumber
+            ? invoiceNumber
+            : defaultValue;
+
+            document.querySelector("#weights").value = weight ? weight : defaultValue;
+
+            document.querySelector("#rate").value = rate ? `${rate}/-` : defaultValue;
+
+            document.querySelector("#aRs").value = advancePay
+            ? advancePay
+            : defaultValue;
+
+            document.querySelector("#tRs").value = totalPayable
+            ? totalPayable
+            : defaultValue;
+
+            //--------------------------------------------------------------------------------------------------------
+
+            document.addEventListener("keydown", function(event){
+            if(event.key === "Escape"){
+            const body = document.getElementsByTagName('body')[0];
+            body.querySelector("#billType").innerHTML = "Consignee copy";
+            const copy1 = body.cloneNode(true);
+            copy1.querySelector("#billType").innerHTML = "Consignor copy";
+            const copy2 = body.cloneNode(true);
+            copy2.querySelector("#billType").innerHTML = "Driver copy";
+            document.body.appendChild(copy1);
+            document.body.appendChild(copy2);
+            }
+            });
+
+    document.addEventListener("keydown", function(event) {
+    if (event.ctrlKey && event.key === "s") {
+      event.preventDefault();
+      const data = [{
+        lrNumber: currentBillNumber,
+        date: currentBillDate,
+        lorryNumber: lorryNumber,
+        lorryOwnerName: lorryOwnerName,
+        driverName: driverName,
+        dlNumber: dlNumber,
+        shipFrom: shipFrom,
+        shipTo: shipTo,
+        consignee: consigneeName,
+        consigneeAddress: consigneeAddress,
+        consignor: consignorName,
+        consignorAddress: consignorAddress,
+        numberBales: numberBales,
+        quality: quality,
+        prNumber: prNumber,
+        pMark: pMark,
+        lotNumber: lotNumber,
+        invoiceNumber: invoiceNumber,
+        weight: weight,
+        rate: rate,
+        advance: advancePay,
+        total: totalPayable,
+        remark: remark,
+        note: noteData
+
+      },];
+
+      writeToExcel(data, currentBillNumber);
+    }
+  });
+
+// Create a function to write data to Excel
+function writeToExcel(data, number) {
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.json_to_sheet(data);
+  XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+  XLSX.writeFile(wb, `${number}.xlsx`);
+}
+    </script>
+    <script src="./billHeader.js"></script>
+    <script src="./predefinedImages.js"></script>
+    <script src="./oldBillPredefined.js"></script>
+    <script src="./liveBillBridge.js"></script>
+    <script src="./billDisplay.js"></script>
+    <script>
+      // "Save as PDF" mode (oldBill.html?pdf=1, opened by the Save as PDF button
+      // on the Generate Bill page): the bill fills one A4 landscape sheet with a
+      // 0.5 cm margin on all four sides, then the print dialog opens, where
+      // "Save as PDF" writes the file.
+      (function () {
+        if (!/[?&]pdf=1/.test(location.search)) return;
+
+        var PAGE_W = 1122.5; // A4 landscape at 96 dpi
+        var PAGE_H = 793.7;
+        var MARGIN = 18.9; // 0.5 cm at 96 dpi
+        var body = document.body;
+
+        // A page margin of zero is what stops the browser printing its own date
+        // and time on top and its file path and page number at the bottom. The
+        // 0.5 cm margin is the body's own padding instead.
+        var style = document.createElement("style");
+        style.textContent =
+          "@media print {" +
+          "  @page { size: A4 landscape; margin: 0; }" +
+          "  html { margin: 0; padding: 0; background: #fff; overflow: hidden; }" +
+          "  body { margin: 0; background: #fff !important; }" +
+          "}";
+        document.head.appendChild(style);
+
+        // A little more width for the address column on this page: without it
+        // the address and the mobile numbers wrap to a second line at a size
+        // that is still well inside the sheet, and that wrapped line costs the
+        // bill the room it needs to reach the bottom margin.
+        var wide = document.createElement("style");
+        wide.textContent =
+          ".bill-header { grid-template-columns: minmax(0, 1fr) minmax(0, 1.07fr); }" +
+          // The five goods boxes keep their share of the row as percentages of
+          // a narrow page, which on this wider sheet left white strips between
+          // them. Their shares are given to the row again as grow factors, so
+          // the boxes touch and together fill the row exactly.
+          ".bottom-container > table { flex-grow: 1; flex-shrink: 1; flex-basis: 0% !important; width: auto !important; min-width: 0; }" +
+          ".bottom-container .table0 { flex-grow: 27; }" +
+          ".bottom-container .table1 { flex-grow: 12.5; }" +
+          ".bottom-container .table2 { flex-grow: 12.5; }" +
+          ".bottom-container .table3 { flex-grow: 20; }" +
+          ".bottom-container .table4 { flex-grow: 28; margin-left: 0 !important; }";
+        document.head.appendChild(wide);
+
+        // Height of the bill on paper, in printed pixels: the body hugs its
+        // content (set in fit), and the rect is measured after the zoom, so it
+        // is already the printed height.
+        function printedHeight() {
+          var zoom = parseFloat(body.style.zoom) || 1;
+          var lowest = 0;
+          var nodes = body.querySelectorAll("*");
+
+          for (var i = 0; i < nodes.length; i++) {
+            var style = getComputedStyle(nodes[i]);
+            if (style.position === "fixed") continue;
+            var box = nodes[i].getBoundingClientRect();
+            if (!box.width && !box.height) continue;
+            // The bottom margin is not part of the box, but it does take room
+            // on the paper, so it counts too.
+            var bottom =
+              box.bottom + (parseFloat(style.marginBottom) || 0) * zoom;
+            if (bottom > lowest) lowest = bottom;
+          }
+
+          // The last line sits above the bottom padding of the body.
+          return lowest + MARGIN;
+        }
+
+        // Puts the bill on a sheet of the page's own width at this zoom, and
+        // returns the height it then takes on paper.
+        function apply(zoom) {
+          body.style.zoom = zoom;
+          // The sheet's own width, so the screen layout is the paper layout and
+          // the height measured here is the height that prints.
+          body.style.width = PAGE_W / zoom + "px";
+          body.style.padding = MARGIN / zoom + "px";
+          return printedHeight();
+        }
+
+        // The bill always fills the width. The zoom is then set so the whole
+        // height also fits between the two margins. A taller bill wraps more, so
+        // the size is measured a few times.
+        function fit() {
+          body.style.margin = "0";
+          body.style.boxSizing = "border-box";
+          // The body must hug the bill, not the window, or its height would be
+          // the height of the screen instead of the height of the paper.
+          body.style.height = "auto";
+          body.style.minHeight = "0";
+
+          // The header's QR code is re-measured right before printing, and that
+          // changes the header's height. Do it here first, so the height that is
+          // measured below is the height that prints.
+          window.dispatchEvent(new Event("resize"));
+
+          // 0.8 is the size that the static style block in the head gives the
+          // bill, so the fitting starts from a size that already fits.
+          var zoom = parseFloat(body.style.zoom) ||
+            (parseFloat(getComputedStyle(body).zoom) || 0.8);
+          if (!(zoom > 0.2 && zoom < 2)) zoom = 0.8;
+          var height = apply(zoom);
+          if (!height) return;
+
+          for (var pass = 0; pass < 8; pass++) {
+            // 40 px (about 1 cm) is kept free above the bottom margin, so the
+            // watermark and a printer's own edge cannot push a page two.
+            var next = Math.min(2, zoom * ((PAGE_H - 40) / height));
+            if (Math.abs(next - zoom) < 0.002) break;
+            zoom = (zoom + next) / 2;
+            height = apply(zoom);
+            if (!height) return;
+          }
+
+          // A line wraps all at once, so the height jumps instead of growing
+          // smoothly. Never leave a size that spills, then take the largest
+          // size in a short range that still fits on the sheet.
+          var guard = 0;
+          while (height > PAGE_H - 40 && guard++ < 8) {
+            zoom *= 0.98;
+            height = apply(zoom);
+          }
+
+          var best = zoom;
+          for (var step = 1; step <= 24; step++) {
+            var trial = zoom * (1 + step * 0.004);
+            if (apply(trial) > PAGE_H - 36) break;
+            best = trial;
+          }
+          apply(best);
+        }
+
+        var printed = false;
+        function openPrintDialog() {
+          if (printed) return;
+          printed = true;
+          fit();
+          window.print();
+        }
+
+        window.addEventListener("load", function () {
+          fit();
+          setTimeout(fit, 400);
+          setTimeout(openPrintDialog, 900);
+        });
+      })();
+    </script>
+</body>
+
+</html>

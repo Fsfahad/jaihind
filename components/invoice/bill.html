@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.16.9/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="./bill.css">
+    <style>
+        /* Print: the bill fills one A4 sheet with a 0.5 cm margin on all four
+           sides. The @page margin stays at zero because that is what stops the
+           browser printing its own header and footer (the date and time along
+           the top, the file path and page number along the bottom); the 0.5 cm
+           margin is the body's own padding instead. bill.css shrinks every
+           bill to 60% for printing, which left this sheet only two thirds
+           full, so the zoom here is the largest one that still keeps the whole
+           bill on one sheet while covering its full height. */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+
+            html {
+                margin: 0;
+                padding: 0;
+                background: #fff;
+            }
+
+            body {
+                /* 0.5 cm at 96 dpi is 18.9px, and the zoom scales the padding
+                   along with everything else, so 18.9 / 0.90 = 21px here
+                   prints as 0.5 cm. */
+                zoom: 0.90;
+                box-sizing: border-box;
+                width: 100%;
+                margin: 0;
+                padding: 21px;
+                background: #fff !important;
+            }
+
+            /* Bootstrap rows pull themselves out by half a gutter on each side,
+               which pushed the footer past the 0.5 cm right margin. Keep it
+               inside the margin like the rest of the bill. */
+            .bottom-container.row {
+                margin-left: 0;
+                margin-right: 0;
+            }
+        }
+    </style>
+   <title id="title"></title>
+</head>
+<body class="bg-light text-dark" data-live-preview="new" style="font-family:'Times New Roman', Times, serif;" >
+    <div id="billHeader"></div>
+
+       <hr style="margin: 0; padding: 0;"/-->
+       <div class="bill-fields">
+            <div class="bill-field">
+                <span class="field-label">Bill No.</span>
+                <p class="field-value" id="billNumber"></p>
+            </div>
+            <div class="bill-field">
+                <span class="field-label">Date</span>
+                <p class="field-value" id="billDate"></p>
+            </div>
+            <div class="bill-field">
+                <span class="field-label">Lorry No.</span>
+                <p class="field-value" id="lorryNumber"></p>
+            </div>
+            <div class="bill-field">
+                <span class="field-label">Lorry Owner</span>
+                <p class="field-value" id="lorryOwnerName"></p>
+            </div>
+            <div class="bill-field">
+                <span class="field-label">Driver</span>
+                <p class="field-value" id="driverName"></p>
+            </div>
+            <div class="bill-field">
+                <span class="field-label">DL No.</span>
+                <p class="field-value" id="dlNumber"></p>
+            </div>
+            <div class="bill-field">
+                <span class="field-label">From</span>
+                <p class="field-value" id="shipFrom"></p>
+            </div>
+            <div class="bill-field">
+                <span class="field-label">To</span>
+                <p class="field-value" id="shipTo"></p>
+            </div>
+            <div class="bill-field">
+                <span class="field-label">Consignor</span>
+                <p class="field-value" id="consignor"></p>
+            </div>
+            <div class="bill-field">
+                <span class="field-label">Consignee</span>
+                <p class="field-value" id="consignee"></p>
+            </div>
+       </div>
+       <div class="bill-addresses">
+            <p id="cgrAddress"></p>
+            <p id="cgeAddress"></p>
+       </div>
+       <hr style="margin: 0; padding: 0;"/>
+       <div class="bottom-container row  mt-2">
+        <div class="col-3" >
+            <table class="items bill-inputs" style="width: 100%;" cellspacing="0" cellpadding="0">
+                <thead >
+                    <tr >
+                        <th class="items" style="text-align: center; font-weight: 900; ">Description of Goods</th>
+                    </tr>
+                </thead >
+                <tbody style="font-size: small; font-weight: bold;">
+                    <tr >
+                        <td class="items" style="padding-left:2%;"><span class="field-label">No. of Bales:</span> <span class="field-value" id="bales"></span></td>
+                      </tr>
+    <tr>
+                        <td  class="items" style="padding-left:2%;"><span class="field-label">Quality:</span> <span class="field-value" id="quality"></span></td>
+                      </tr>
+    <tr>
+                        <td  class="items" style="padding-left:2%;"><span class="field-label">P.R No.</span> <span class="field-value" id="prNumber"></span></td>
+                      </tr>
+    <tr>
+                        <td  class="items" style="padding-left:2%;"><span class="field-label">P.Mark:</span> <span class="field-value" id="pMark"></span></td>
+                      </tr>
+    <tr>
+                        <td  class="items" style="padding-left:2%;"><span class="field-label">Lot No.</span> <span class="field-value" id="lotNumber"></span></td>
+                      </tr>
+    <tr>
+                        <td  class="items" style="padding-left:2%;"><span class="field-label">Invo No.</span> <span class="field-value" id="invoNumber"></span></td>
+                      </tr>
+                </tbody>
+               </table>
+        </div>
+        <div class="col-2">
+            <table style="width: 100%; " class="items bill-inputs">
+                <thead >
+                    <tr >
+                        <th class="items" style="text-align: center; font-weight: 900;">Weight</th>
+                    </tr>
+                </thead>
+                <tbody style="font-weight:bold ;">
+                      <tr>
+                        <td class="items" style="text-align:center; padding-top: 26%; padding-bottom: 26%; font-size: larger;"><span id="weight"></span></td>
+                      </tr>
+                </tbody>
+               </table>
+        </div>
+        <div class="col-2">
+            <table style="width: 100%;" class="items bill-inputs">
+                <thead>
+                    <tr>
+                        <th class="items" style="text-align: center; font-weight: 900;">Rate Per Bale</th>
+                    </tr>
+                </thead>
+                <tbody style="font-weight:bold ;">
+                    <tr >
+                        <td class="items" style="text-align:center; padding-top: 26%; padding-bottom: 26%; font-size: larger;"><span id="rate"></span></td>
+                      </tr>
+                </tbody>
+               </table>
+        </div>
+        <div class="col-2">
+            <table style="width: 100%; " class="items bill-inputs">
+                <thead>
+                    <tr>
+                        <th class="items" style="text-align: center; font-weight: 900;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody style="font-weight:bold ;">
+                    <tr>
+                        <td class="items" style="padding-top: 8%; padding-bottom: 8%; font-size: larger;"><span class="field-label">-----</span> <span class="field-value"></span></td>
+                      </tr>
+                    <tr >
+                        <td class="items" style="padding-top: 8%; font-size: larger;"><span class="field-label">Advance :</span> <span class="field-value" id="advance"></span></td>
+                      </tr>
+    <tr>
+                        <td class="items" style="padding-bottom: 8%; font-size: larger;"><span class="field-label">Total:</span> <span class="field-value" id="total"></span></td>
+                      </tr>
+                </tbody>
+               </table>
+        </div>
+        <div class="col-3">
+            <table style="width: 194px; margin-left: auto;" class="items bill-inputs">
+                <thead>
+                    <tr >
+                        <th class="items" style="text-align: center; font-weight: 900;">Remark</th>
+                    </tr>
+                </thead>
+                <tbody style="font-weight:bold ;">
+                    <tr >
+                        <td class="items" style="padding-top: 8%; padding-bottom: 4%; font-size: large;"><span class="field-label">----</span> <span class="field-value"></span></td>
+                      </tr>
+                    <tr >
+                        <td class="items" style="padding-top: 4%; padding-bottom: 4%; font-size: large;"><span class="field-label">----</span> <span class="field-value"></span></td>
+                      </tr>
+                    <tr >
+                        <td class="items" style="padding-top: 4%; padding-bottom: 8%; font-size: large;"><span class="field-label"><img width="15px" height="15px" src="../images//tick.png" /></span> <span class="field-value" id="remark"></span></td>
+                      </tr>
+                </tbody>
+               </table>
+        </div>
+       </div>
+       <div id="billFooter"></div>
+       <script src="./billFooter.js"></script>
+
+    <script src="../../data/data.js"></script>
+    <script src="../../data/predefined.js"></script>
+    <!-- <script src="./generateBill.js"></script> -->
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script> -->
+
+    <script src="./billHeader.js"></script>
+    <script src="./liveBillBridge.js"></script>
+    <script src="./bill.js"></script>
+    <script src="./predefinedImages.js"></script>
+    <script src="./billDisplay.js"></script>
+</body>
+</html>
