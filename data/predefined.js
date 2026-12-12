@@ -56,7 +56,7 @@ const predefinedDefaults = {
 
   // Header text shown by the OLD and SYSTEM bill formats.
   billHeader: {
-    gstIn: "GSTIN: 29BTOPS9421D1Z6",
+    gstIn: "",
     pan: "PAN No. PBAPS2894L",
     email: "jayhindtransport8888@gmail.com",
     expressService: "EXPRESS SERVICE TO : TAMILNADU",
