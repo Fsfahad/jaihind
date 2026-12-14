@@ -5,12 +5,12 @@ const users = [
     password: "khaja",
   },
   {
-    id: "sharp",
-    password: "sharp",
+    id: "Shaikh",
+    password: "Fahad",
   },
   {
-    id: "user2",
-    password: "user2",
+    id: "Jameer",
+    password: "Hamja",
   },
   {
     id: "user3",
