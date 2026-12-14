@@ -5,12 +5,14 @@
     <title id="title"></title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.16.9/xlsx.full.min.js"></script>
     <link rel="stylesheet" href="./bill.css">
-    <!-- "Save as PDF" mode (oldBill.html?pdf=1). This block is set before the
-         bill is drawn, so the sheet is A4 landscape and the bill is already at
-         the right size on paper even if a later script is slow, cached or
-         fails. The fit script near the end of the body only makes small
-         corrections on top of these values; its own values are inline and
-         therefore win over this block. -->
+    <!-- The sheet rules below are for every print of this bill: the "Save as
+         PDF" button (oldBill.html?pdf=1) and Ctrl+P both give one A4 landscape
+         page with a 0.5 cm margin, the same sheet as the Offline bill. This
+         block is set before the bill is drawn, so the bill is already at the
+         right size on paper even if a later script is slow, cached or fails.
+         The fit script near the end of the body only makes small corrections on
+         top of these values; its own values are inline and therefore win over
+         this block. -->
     <script>
       if (/[?&]pdf=1/.test(location.search)) {
         document.documentElement.className += " pdf-mode";
@@ -22,17 +24,17 @@
           size: A4 landscape;
           margin: 0;
         }
-        html.pdf-mode {
+        html {
           margin: 0;
           padding: 0;
           background: #fff;
           overflow: hidden;
         }
-        /* The JH mark sits in the goods block with an absolute place. In this
-           mode that box made the browser open a second, empty sheet, so the
-           mark is held on the sheet itself instead (fixed) and stays in the
-           middle of the page. */
-        html.pdf-mode .bill-watermark {
+        /* The JH mark sits in the goods block with an absolute place. That box
+           made the browser open a second, empty sheet, so the mark is held on
+           the sheet itself instead (fixed) and stays in the middle of the
+           page. */
+        .bill-watermark {
           position: fixed;
           top: 50%;
           left: 50%;
@@ -40,7 +42,7 @@
           max-width: 900px;
           transform: translate(-50%, -50%);
         }
-        html.pdf-mode body {
+        body {
           margin: 0;
           padding: 23.6px;
           background: #fff;
@@ -49,9 +51,51 @@
           min-height: 0;
           /* 1122.5 px (A4 landscape width) / 0.8, so the bill is exactly one
              sheet wide and nothing on the right is cut off. */
+          /* One sheet of A4 landscape and nothing may hang below it: a few
+             pixels of hidden height under the bill were enough for the printer
+             to add a second, empty sheet. The height limit itself is written by
+             the fit script, because CSS cannot divide by the zoom. */
+          overflow: hidden;
           width: 1403px;
           zoom: 0.8;
         }
+      }
+      /* The same sheet rules again, on the screen, while the bill is being
+         fitted: Ctrl+P adds "print-fit" just before the print dialog, and the
+         "Save as PDF" page ("pdf-mode") keeps it all the time. Without them
+         the fit script measured one layout and the printer drew another, and
+         the difference in height pushed the offline bill on a second sheet.
+         The values are the same as the print block above, and the fit script
+         still writes its own inline values on top of them. */
+      html.print-fit,
+      html.pdf-mode {
+        margin: 0;
+        padding: 0;
+        background: #fff;
+        overflow: hidden;
+      }
+      html.print-fit .bill-watermark,
+      html.pdf-mode .bill-watermark {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: 65%;
+        max-width: 900px;
+        transform: translate(-50%, -50%);
+      }
+      html.print-fit body,
+      html.pdf-mode body {
+        margin: 0;
+        padding: 23.6px;
+        background: #fff;
+        box-sizing: border-box;
+        height: auto;
+        min-height: 0;
+        /* One sheet of A4 landscape and nothing may hang below it (see the
+           print block above). */
+        overflow: hidden;
+        width: 1403px;
+        zoom: 0.8;
       }
     </style>
     <style>
@@ -770,12 +814,13 @@ function writeToExcel(data, number) {
     <script src="./liveBillBridge.js"></script>
     <script src="./billDisplay.js"></script>
     <script>
-      // "Save as PDF" mode (oldBill.html?pdf=1, opened by the Save as PDF button
-      // on the Generate Bill page): the bill fills one A4 landscape sheet with a
-      // 0.5 cm margin on all four sides, then the print dialog opens, where
-      // "Save as PDF" writes the file.
+      // The bill fills one A4 landscape sheet with a 0.5 cm margin on all four
+      // sides, for both ways of printing. With ?pdf=1 (the "Save as PDF" button
+      // on the Generate Bill page) the bill is fitted at once and the print
+      // dialog opens. A normal print (Ctrl+P) is fitted just before the dialog,
+      // and the screen view gets its own layout back when the print is over.
       (function () {
-        if (!/[?&]pdf=1/.test(location.search)) return;
+        var pdfMode = /[?&]pdf=1/.test(location.search);
 
         var PAGE_W = 1122.5; // A4 landscape at 96 dpi
         var PAGE_H = 793.7;
@@ -794,23 +839,38 @@ function writeToExcel(data, number) {
           "}";
         document.head.appendChild(style);
 
+        // These rules apply only while the bill is fitted (the "Save as PDF"
+        // page or a print), so the normal screen view is not changed.
+        //
+        // The rule text is written out once for each of the two states. It must
+        // not be one comma list typed in front of the rule: "html.pdf-mode,
+        // html.print-fit .bill-header" would make the first selector a bare
+        // "html.pdf-mode" and the rule would never reach the bill on the "Save
+        // as PDF" page, which is why that page printed differently from Ctrl+P.
+        function onSheet(rule, declarations) {
+          return (
+            "html.pdf-mode " + rule + " { " + declarations + " }" +
+            "html.print-fit " + rule + " { " + declarations + " }"
+          );
+        }
+
         // A little more width for the address column on this page: without it
         // the address and the mobile numbers wrap to a second line at a size
         // that is still well inside the sheet, and that wrapped line costs the
         // bill the room it needs to reach the bottom margin.
         var wide = document.createElement("style");
         wide.textContent =
-          ".bill-header { grid-template-columns: minmax(0, 1fr) minmax(0, 1.07fr); }" +
+          onSheet(".bill-header", "grid-template-columns: minmax(0, 1fr) minmax(0, 1.07fr);") +
           // The five goods boxes keep their share of the row as percentages of
           // a narrow page, which on this wider sheet left white strips between
           // them. Their shares are given to the row again as grow factors, so
           // the boxes touch and together fill the row exactly.
-          ".bottom-container > table { flex-grow: 1; flex-shrink: 1; flex-basis: 0% !important; width: auto !important; min-width: 0; }" +
-          ".bottom-container .table0 { flex-grow: 27; }" +
-          ".bottom-container .table1 { flex-grow: 12.5; }" +
-          ".bottom-container .table2 { flex-grow: 12.5; }" +
-          ".bottom-container .table3 { flex-grow: 20; }" +
-          ".bottom-container .table4 { flex-grow: 28; margin-left: 0 !important; }";
+          onSheet(".bottom-container > table", "flex-grow: 1; flex-shrink: 1; flex-basis: 0% !important; width: auto !important; min-width: 0;") +
+          onSheet(".bottom-container .table0", "flex-grow: 27;") +
+          onSheet(".bottom-container .table1", "flex-grow: 12.5;") +
+          onSheet(".bottom-container .table2", "flex-grow: 12.5;") +
+          onSheet(".bottom-container .table3", "flex-grow: 20;") +
+          onSheet(".bottom-container .table4", "flex-grow: 28; margin-left: 0 !important;");
         document.head.appendChild(wide);
 
         // Height of the bill on paper, in printed pixels: the body hugs its
@@ -824,6 +884,11 @@ function writeToExcel(data, number) {
           for (var i = 0; i < nodes.length; i++) {
             var style = getComputedStyle(nodes[i]);
             if (style.position === "fixed") continue;
+            // The mark is held on the sheet (fixed) and its picture inside it
+            // must not count either: the mark sits at the middle of the screen,
+            // so counting it would make the bill look much taller than it is
+            // and the fit would shrink it to half the sheet.
+            if (nodes[i].closest && nodes[i].closest(".bill-watermark")) continue;
             var box = nodes[i].getBoundingClientRect();
             if (!box.width && !box.height) continue;
             // The bottom margin is not part of the box, but it does take room
@@ -845,6 +910,9 @@ function writeToExcel(data, number) {
           // the height measured here is the height that prints.
           body.style.width = PAGE_W / zoom + "px";
           body.style.padding = MARGIN / zoom + "px";
+          // No pixel of the bill may hang below the one sheet. In the bill's own
+          // pixels the sheet is PAGE_H / zoom tall, so the limit goes here.
+          body.style.maxHeight = PAGE_H / zoom + "px";
           return printedHeight();
         }
 
@@ -865,10 +933,13 @@ function writeToExcel(data, number) {
           window.dispatchEvent(new Event("resize"));
 
           // 0.8 is the size that the static style block in the head gives the
-          // bill, so the fitting starts from a size that already fits.
-          var zoom = parseFloat(body.style.zoom) ||
-            (parseFloat(getComputedStyle(body).zoom) || 0.8);
-          if (!(zoom > 0.2 && zoom < 2)) zoom = 0.8;
+          // bill, so the fitting starts from a size that already fits. Every
+          // fit starts there, never from the size the last fit left behind: the
+          // "Save as PDF" page fits three times, and a fit that started from
+          // its own last result came out at a different size than the single
+          // fit of Ctrl+P.
+          var zoom = 0.8;
+          body.style.zoom = zoom;
           var height = apply(zoom);
           if (!height) return;
 
@@ -908,10 +979,31 @@ function writeToExcel(data, number) {
           window.print();
         }
 
-        window.addEventListener("load", function () {
+        if (pdfMode) {
+          window.addEventListener("load", function () {
+            fit();
+            setTimeout(fit, 400);
+            setTimeout(openPrintDialog, 900);
+          });
+          return;
+        }
+
+        // A normal print: fit the bill to the sheet, then give the screen view
+        // its own layout back when the print is over.
+        window.addEventListener("beforeprint", function () {
+          document.documentElement.classList.add("print-fit");
           fit();
-          setTimeout(fit, 400);
-          setTimeout(openPrintDialog, 900);
+        });
+        window.addEventListener("afterprint", function () {
+          document.documentElement.classList.remove("print-fit");
+          body.style.zoom = "";
+          body.style.width = "";
+          body.style.padding = "";
+          body.style.margin = "";
+          body.style.height = "";
+          body.style.minHeight = "";
+          body.style.maxHeight = "";
+          body.style.boxSizing = "";
         });
       })();
     </script>

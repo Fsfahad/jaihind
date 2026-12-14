@@ -50,7 +50,48 @@
              sheet wide and nothing on the right is cut off. */
           width: 1403px;
           zoom: 0.8;
+          /* One sheet of A4 landscape and nothing may hang below it: a few
+             pixels of hidden height under the bill were enough for the printer
+             to add a second, empty sheet. The height limit itself is written by
+             the fit script, because CSS cannot divide by the zoom. */
+          overflow: hidden;
         }
+      }
+      /* The same sheet rules again, on the screen, while the bill is being
+         fitted: Ctrl+P adds "print-fit" just before the print dialog, and the
+         "Save as PDF" page ("pdf-mode") keeps it all the time. Without them
+         the fit script measured one layout and the printer drew another, and
+         the difference in height pushed the bill on a second sheet. The fit
+         script still writes its own inline values on top of these. */
+      html.print-fit,
+      html.pdf-mode {
+        margin: 0;
+        padding: 0;
+        background: #fff;
+        overflow: hidden;
+      }
+      html.print-fit .bill-watermark,
+      html.pdf-mode .bill-watermark {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: 65%;
+        max-width: 900px;
+        transform: translate(-50%, -50%);
+      }
+      html.print-fit body,
+      html.pdf-mode body {
+        margin: 0;
+        padding: 23.6px;
+        background: #fff;
+        box-sizing: border-box;
+        height: auto;
+        min-height: 0;
+        /* One sheet of A4 landscape and nothing may hang below it (see the
+           print block above). */
+        overflow: hidden;
+        width: 1403px;
+        zoom: 0.8;
       }
       /* The old field rules give these boxes a fixed pixel width, which is wider
          than the sheet and cut the right side off. On the sheet they take their
@@ -597,6 +638,11 @@
         var PAGE_W = 1122.5; // A4 landscape at 96 dpi
         var PAGE_H = 793.7;
         var MARGIN = 18.9; // 0.5 cm at 96 dpi
+        // Free height kept above the bottom margin. This bill is drawn taller on
+        // paper than on the screen (its header and goods rows measure
+        // differently in the print layout), so the fit stops well above the
+        // edge of the sheet and the footer always prints whole.
+        var HEADROOM = 130;
         var body = document.body;
 
         // A page margin of zero is what stops the browser printing its own date
@@ -622,6 +668,11 @@
           for (var i = 0; i < nodes.length; i++) {
             var nodeStyle = getComputedStyle(nodes[i]);
             if (nodeStyle.position === "fixed") continue;
+            // The mark is held on the sheet (fixed) and its picture inside it
+            // must not count either: the mark sits at the middle of the screen,
+            // so counting it would make the bill look much taller than it is
+            // and the fit would shrink it to half the sheet.
+            if (nodes[i].closest && nodes[i].closest(".bill-watermark")) continue;
             var box = nodes[i].getBoundingClientRect();
             if (!box.width && !box.height) continue;
             // The bottom margin is not part of the box, but it does take room
@@ -641,6 +692,9 @@
           body.style.zoom = zoom;
           body.style.width = PAGE_W / zoom + "px";
           body.style.padding = MARGIN / zoom + "px";
+          // No pixel of the bill may hang below the one sheet. In the bill's own
+          // pixels the sheet is PAGE_H / zoom tall, so the limit goes here.
+          body.style.maxHeight = PAGE_H / zoom + "px";
           return printedHeight();
         }
 
@@ -655,17 +709,21 @@
           // is measured below is the height that prints.
           window.dispatchEvent(new Event("resize"));
 
-          var zoom =
-            parseFloat(body.style.zoom) ||
-            (parseFloat(getComputedStyle(body).zoom) || 0.8);
-          if (!(zoom > 0.2 && zoom < 2)) zoom = 0.8;
+          // Every fit starts from the 0.8 of the static style block in the
+          // head, never from the size the last fit left behind: the "Save as
+          // PDF" page fits three times, and a fit that started from its own
+          // last result came out at a different size than the single fit of
+          // Ctrl+P.
+          var zoom = 0.8;
+          body.style.zoom = zoom;
           var height = apply(zoom);
           if (!height) return;
 
           for (var pass = 0; pass < 8; pass++) {
-            // 40 px (about 1 cm) is kept free above the bottom margin, so the
-            // watermark and a printer's own edge cannot push a page two.
-            var next = Math.min(2, zoom * ((PAGE_H - 40) / height));
+            // The printer lays this bill out a little taller than the screen
+            // does, so a wider strip is kept free above the bottom margin.
+            // Without it the last two footer lines went past the paper edge.
+            var next = Math.min(2, zoom * ((PAGE_H - HEADROOM) / height));
             if (Math.abs(next - zoom) < 0.002) break;
             zoom = (zoom + next) / 2;
             height = apply(zoom);
@@ -676,7 +734,7 @@
           // smoothly. Never leave a size that spills, then take the largest
           // size in a short range that still fits on the sheet.
           var guard = 0;
-          while (height > PAGE_H - 40 && guard++ < 8) {
+          while (height > PAGE_H - HEADROOM && guard++ < 8) {
             zoom *= 0.98;
             height = apply(zoom);
           }
@@ -684,7 +742,7 @@
           var best = zoom;
           for (var step = 1; step <= 24; step++) {
             var trial = zoom * (1 + step * 0.004);
-            if (apply(trial) > PAGE_H - 36) break;
+            if (apply(trial) > PAGE_H - HEADROOM + 4) break;
             best = trial;
           }
           apply(best);
@@ -721,6 +779,7 @@
           body.style.margin = "";
           body.style.height = "";
           body.style.minHeight = "";
+          body.style.maxHeight = "";
           body.style.boxSizing = "";
         });
       })();
