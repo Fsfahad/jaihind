@@ -13,8 +13,8 @@ const users = [
     password: "Hamja",
   },
   {
-    id: "user3",
-    password: "user3",
+    id: "fahad",
+    password: "fahad",
   },
   {
     id: "user4",
