@@ -21,6 +21,8 @@ const RETIRED_IMAGE_PATHS = [
   "../images/sharp_sign_new.png",
   "../images/SharpQR.png",
   "../images/driver_sign.jpg",
+  // The old lorry picture of the offline bill. The current one is jh-truck.png.
+  "../images/offline_truck.jpg",
 ];
 
 // Name of the previous proprietor, which used to be the default. A saved copy
@@ -35,6 +37,10 @@ const RETIRED_PANS = ["PBAPS2894L"];
 // copy is replaced by the current company email, so that old address can never
 // be printed on a bill or the declaration again.
 const RETIRED_EMAILS = ["jaihindtrasport8888@GMAIL.COM"];
+
+// Head office addresses of the old data (the Bidar office). A saved copy is
+// replaced by the current head office address, so the old one cannot print.
+const RETIRED_ADDRESS_PATTERN = /\bBIDAR\b/i;
 
 // Original values (captured from data.js, which is loaded before this file).
 const predefinedDefaults = {
@@ -127,7 +133,7 @@ const predefinedDefaults = {
       signature: "",
     },
     oldBill: {
-      truck: "../images/symbol.jpg",
+      truck: "../images/jh-truck.png",
       logo: "",
       signature: "",
     },
@@ -137,7 +143,7 @@ const predefinedDefaults = {
       signature: "",
     },
     offlineBill: {
-      truck: "../images/offline_truck.jpg",
+      truck: "../images/jh-truck.png",
       logo: "",
       signature: "",
     },
@@ -197,9 +203,12 @@ function loadPredefinedData() {
 
           // Pictures that were deleted from the project are dropped here too,
           // so a value saved earlier cannot bring the old picture back.
+          // The slot then takes the picture shipped with the app again, which
+          // is empty for a picture that has no replacement.
           Object.keys(data.images[group]).forEach((slot) => {
             if (RETIRED_IMAGE_PATHS.indexOf(data.images[group][slot]) !== -1) {
-              data.images[group][slot] = "";
+              data.images[group][slot] =
+                predefinedDefaults.images[group][slot] || "";
             }
           });
         });
@@ -210,6 +219,35 @@ function loadPredefinedData() {
   });
 
   // The previous firm's email is dropped from the saved data as well.
+  // The Cotton LR bill shows jh-truck.png. A copy of the old lorry picture
+  // saved for that bill is replaced by it. Only this slot is changed: the same
+  // picture is still the default of the other bill formats.
+  if (data.images && data.images.oldBill) {
+    const truck = String(data.images.oldBill.truck || "");
+    if (/symbol\.jpg$/i.test(truck)) {
+      data.images.oldBill.truck = predefinedDefaults.images.oldBill.truck;
+    }
+  }
+
+  // The old head office address is dropped from the saved data as well.
+  if (
+    data.company &&
+    RETIRED_ADDRESS_PATTERN.test(String(data.company.currentAddress || ""))
+  ) {
+    data.company.currentAddress = predefinedDefaults.company.currentAddress;
+  }
+
+  // The head office address always starts with "H.O", also when a copy saved
+  // before that word was added is used.
+  if (data.company) {
+    const headOfficeAddress = String(data.company.currentAddress || "").trim();
+    if (headOfficeAddress) {
+      data.company.currentAddress = /^H\.?\s*O\.?\b/i.test(headOfficeAddress)
+        ? headOfficeAddress
+        : "H.O " + headOfficeAddress;
+    }
+  }
+
   const isRetiredEmail = (value) =>
     RETIRED_EMAILS.indexOf(
       String(value || "")

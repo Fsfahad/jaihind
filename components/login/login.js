@@ -29,8 +29,10 @@ function loginUser() {
   var flag = false;
   //   console.log("value => ", username.value);
 
+  // The user name is not case sensitive, so "shaikh" and "Shaikh" both work.
+  // The password must match exactly.
   users.forEach((u) => {
-    if (u.id === username.value) {
+    if (String(u.id).toLowerCase() === username.value.trim().toLowerCase()) {
       if (u.password === password.value) {
         flag = true;
       }

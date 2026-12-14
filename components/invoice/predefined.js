@@ -20,6 +20,10 @@ if (!currentUser) {
 // Field configuration - one section per page / bill format.
 //------------------------------------------------------------------------------
 
+// Fields always held in capitals: their value is printed in capitals on the
+// bill, so the letter typed here is a capital as well.
+const UPPER_CASE_PATHS = ["company.subjectTo"];
+
 const companyFields = [
   { path: "company.name", label: "Company Name" },
   { path: "company.agent", label: "Agent / Tagline" },
@@ -717,7 +721,25 @@ function createField(field) {
   if (field.type === "textarea") input.rows = 2;
   input.dataset.path = field.path;
   input.value = current || "";
+  // The jurisdiction is printed in capitals, so it is typed in capitals too.
+  if (UPPER_CASE_PATHS.indexOf(field.path) !== -1) {
+    input.value = input.value.toUpperCase();
+  }
   input.addEventListener("input", function () {
+    if (UPPER_CASE_PATHS.indexOf(field.path) !== -1) {
+      // Only the case changes, so the caret can go back where it was.
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      const upper = input.value.toUpperCase();
+      if (upper !== input.value) {
+        input.value = upper;
+        try {
+          input.setSelectionRange(start, end);
+        } catch (error) {
+          /* a text field always has a caret; this is only a safety net */
+        }
+      }
+    }
     setByPath(workingData, field.path, input.value);
     markChanged();
   });

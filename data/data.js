@@ -21,7 +21,7 @@ const company = {
   expressService: "TAMILNADU",
   gstIn: "29BTOPS9421D1Z6",
   currentAddress:
-    "Jameer Complex, Siddeshwar Road, Himayat Nagar, Near Ek Minar Masjid Latur-413512",
+    "H.O Jameer Complex Siddeshwar Road, Himayat Nagar, Near Ek Minar Masjid Latur-413512",
   currentContacts:
     "9741754999, 9742362999, 9741753888, 9742938888, Off No. 9980741222",
   branchOffice: [

@@ -3,6 +3,69 @@
 <head>
     <title>Offline Bill</title>
     <link rel="stylesheet" href="./bill.css">
+    <!-- "Save as PDF" mode (offlineBill.html?pdf=1, opened by the Save as PDF
+         button on the Offline Bill page). The block is set before the bill is
+         drawn, so the sheet is A4 landscape, the same sheet as the Cotton LR
+         bill, and the bill is already the right size on paper even if the fit
+         script near the end of the body is slow, cached or fails. The fit
+         script only corrects on top of these values. -->
+    <script>
+      if (/[?&]pdf=1/.test(location.search)) {
+        document.documentElement.className += " pdf-mode";
+      }
+    </script>
+    <style>
+      @media print {
+        @page {
+          size: A4 landscape;
+          margin: 0;
+        }
+        html.pdf-mode {
+          margin: 0;
+          padding: 0;
+          background: #fff;
+          overflow: hidden;
+        }
+        /* The mark is held on the sheet itself, so its absolute box cannot
+           open a second, empty sheet. */
+        html.pdf-mode .bill-watermark {
+          position: fixed;
+          top: 50%;
+          left: 50%;
+          width: 65%;
+          max-width: 900px;
+          transform: translate(-50%, -50%);
+        }
+        html.pdf-mode body {
+          margin: 0;
+          padding: 23.6px;
+          background: #fff;
+          box-sizing: border-box;
+          height: auto;
+          min-height: 0;
+          /* 1122.5 px (A4 landscape width) / 0.8, so the bill is exactly one
+             sheet wide and nothing on the right is cut off. */
+          width: 1403px;
+          zoom: 0.8;
+        }
+      }
+      /* The old field rules give these boxes a fixed pixel width, which is wider
+         than the sheet and cut the right side off. In PDF mode they take their
+         share of the column instead. This is set for the screen too, because
+         the fit script measures the bill on the screen before it prints. */
+      html.pdf-mode #lrOName,
+      html.pdf-mode #dName,
+      html.pdf-mode #DlN,
+      html.pdf-mode #state0,
+      html.pdf-mode #state1,
+      html.pdf-mode #consir,
+      html.pdf-mode #consie,
+      html.pdf-mode #consiradd,
+      html.pdf-mode #consieadd {
+        width: 100%;
+        min-width: 0;
+      }
+    </style>
     <style>
         
         .tableBank {
@@ -507,6 +570,125 @@
     <script src="./offlineBillPredefined.js"></script>
     <script src="./liveBillBridge.js"></script>
     <script src="./billDisplay.js"></script>
+    <script>
+      // "Save as PDF" mode (offlineBill.html?pdf=1, opened by the Save as PDF
+      // button on the Offline Bill page): the bill fills one A4 landscape sheet,
+      // the same sheet as the Cotton LR bill, with a 0.5 cm margin on all four
+      // sides, then the print dialog opens, where "Save as PDF" writes the file.
+      (function () {
+        if (!/[?&]pdf=1/.test(location.search)) return;
+
+        var PAGE_W = 1122.5; // A4 landscape at 96 dpi
+        var PAGE_H = 793.7;
+        var MARGIN = 18.9; // 0.5 cm at 96 dpi
+        var body = document.body;
+
+        // A page margin of zero is what stops the browser printing its own date
+        // and time on top and its file path and page number at the bottom. The
+        // 0.5 cm margin is the body's own padding instead.
+        var style = document.createElement("style");
+        style.textContent =
+          "@media print {" +
+          "  @page { size: A4 landscape; margin: 0; }" +
+          "  html { margin: 0; padding: 0; background: #fff; overflow: hidden; }" +
+          "  body { margin: 0; background: #fff !important; }" +
+          "}";
+        document.head.appendChild(style);
+
+        // Height of the bill on paper, in printed pixels: the body hugs its
+        // content (set in fit), and the rect is measured after the zoom, so it
+        // is already the printed height.
+        function printedHeight() {
+          var zoom = parseFloat(body.style.zoom) || 1;
+          var lowest = 0;
+          var nodes = body.querySelectorAll("*");
+
+          for (var i = 0; i < nodes.length; i++) {
+            var nodeStyle = getComputedStyle(nodes[i]);
+            if (nodeStyle.position === "fixed") continue;
+            var box = nodes[i].getBoundingClientRect();
+            if (!box.width && !box.height) continue;
+            // The bottom margin is not part of the box, but it does take room
+            // on the paper, so it counts too.
+            var bottom =
+              box.bottom + (parseFloat(nodeStyle.marginBottom) || 0) * zoom;
+            if (bottom > lowest) lowest = bottom;
+          }
+
+          // The last line sits above the bottom padding of the body.
+          return lowest + MARGIN;
+        }
+
+        // Puts the bill on a sheet of the page's own width at this zoom, and
+        // returns the height it then takes on paper.
+        function apply(zoom) {
+          body.style.zoom = zoom;
+          body.style.width = PAGE_W / zoom + "px";
+          body.style.padding = MARGIN / zoom + "px";
+          return printedHeight();
+        }
+
+        function fit() {
+          body.style.margin = "0";
+          body.style.boxSizing = "border-box";
+          body.style.height = "auto";
+          body.style.minHeight = "0";
+
+          // The header's QR code is re-measured right before printing, and that
+          // changes the header's height. Do it here first, so the height that
+          // is measured below is the height that prints.
+          window.dispatchEvent(new Event("resize"));
+
+          var zoom =
+            parseFloat(body.style.zoom) ||
+            (parseFloat(getComputedStyle(body).zoom) || 0.8);
+          if (!(zoom > 0.2 && zoom < 2)) zoom = 0.8;
+          var height = apply(zoom);
+          if (!height) return;
+
+          for (var pass = 0; pass < 8; pass++) {
+            // 40 px (about 1 cm) is kept free above the bottom margin, so the
+            // watermark and a printer's own edge cannot push a page two.
+            var next = Math.min(2, zoom * ((PAGE_H - 40) / height));
+            if (Math.abs(next - zoom) < 0.002) break;
+            zoom = (zoom + next) / 2;
+            height = apply(zoom);
+            if (!height) return;
+          }
+
+          // A line wraps all at once, so the height jumps instead of growing
+          // smoothly. Never leave a size that spills, then take the largest
+          // size in a short range that still fits on the sheet.
+          var guard = 0;
+          while (height > PAGE_H - 40 && guard++ < 8) {
+            zoom *= 0.98;
+            height = apply(zoom);
+          }
+
+          var best = zoom;
+          for (var step = 1; step <= 24; step++) {
+            var trial = zoom * (1 + step * 0.004);
+            if (apply(trial) > PAGE_H - 36) break;
+            best = trial;
+          }
+          apply(best);
+        }
+
+        var printed = false;
+        function openPrintDialog() {
+          if (printed) return;
+          printed = true;
+          fit();
+          window.print();
+        }
+
+        window.addEventListener("load", function () {
+          fit();
+          setTimeout(fit, 400);
+          setTimeout(openPrintDialog, 900);
+        });
+      })();
+    </script>
 </body>
 
 </html>

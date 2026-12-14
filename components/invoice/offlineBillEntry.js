@@ -286,7 +286,9 @@
   //--------------------------------------------------------------------------
   // Saving and opening the offline bill
   //--------------------------------------------------------------------------
-  function generateOfflineBill() {
+  // savePdf (optional): open the bill ready for "Save as PDF" instead of a
+  // plain view, exactly like the Cotton LR bill on the Generate Bill page.
+  function generateOfflineBill(savePdf) {
     calculateOfflineBill();
 
     var values = {
@@ -329,10 +331,21 @@
       (parseInt(values.billNumber, 10) || 0) + 1
     );
 
-    location.href = "./offlineBill.html";
+    location.href = savePdf
+      ? "./offlineBill.html?pdf=1"
+      : "./offlineBill.html";
   }
 
   document
     .getElementById("offlineGenerateBtn")
-    .addEventListener("click", generateOfflineBill);
+    .addEventListener("click", function () {
+      generateOfflineBill(false);
+    });
+
+  var savePdfBtn = document.getElementById("offlineSavePdfBtn");
+  if (savePdfBtn) {
+    savePdfBtn.addEventListener("click", function () {
+      generateOfflineBill(true);
+    });
+  }
 })();

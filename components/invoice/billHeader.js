@@ -258,7 +258,11 @@
   if (formatGstIn) gstIn = formatGstIn;
   gstIn = gstIn || "";
 
-  text("subject", "SUBJECT TO " + (company.subjectTo || "") + " JURISDICTION");
+  // The jurisdiction always prints in capitals, however it was typed.
+  text(
+    "subject",
+    "SUBJECT TO " + String(company.subjectTo || "").toUpperCase() + " JURISDICTION"
+  );
   text("companyName", company.name);
   text("agentType", company.agent);
   text("gstIn", "GSTIN: " + clean(gstIn, /^\s*GSTIN\s*:?\s*/i));
